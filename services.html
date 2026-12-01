@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>(function(){var d=document.documentElement;d.classList.add('js');var t=null;try{t=localStorage.getItem('portfolio-theme')}catch(e){}if(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))d.setAttribute('data-theme','light')})();</script>
   
   <!-- Primary Meta Tags -->
-  <title>DevOps &amp; Cloud Services | Shuvo Halder - Hire from $40</title>
-  <meta name="title" content="Shuvo Halder | System &amp; Cloud Infrastructure Engineer">
-  <meta name="description" content="Fixed-price DevOps &amp; cloud services from $40: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
+  <title>DevOps &amp; Cloud Services | Shuvo Halder - Hire from $39</title>
+  <meta name="title" content="DevOps &amp; Cloud Services | Shuvo Halder">
+  <meta name="description" content="Fixed-price DevOps &amp; cloud services from $39: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
   <meta name="author" content="Shuvo Halder">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://shuvo-halder.github.io/services.html">
@@ -20,7 +20,7 @@
   <meta property="og:site_name" content="Shuvo Halder Portfolio">
   <meta property="og:url" content="https://shuvo-halder.github.io/services.html">
   <meta property="og:title" content="Services | Shuvo Halder - DevOps &amp; Cloud Infrastructure">
-  <meta property="og:description" content="Fixed-price DevOps &amp; cloud services from $40: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
+  <meta property="og:description" content="Fixed-price DevOps &amp; cloud services from $39: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
   <meta property="og:image" content="https://shuvo-halder.github.io/assets/images/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +31,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://shuvo-halder.github.io/services.html">
   <meta name="twitter:title" content="Services | Shuvo Halder - DevOps &amp; Cloud Infrastructure">
-  <meta name="twitter:description" content="Fixed-price DevOps &amp; cloud services from $40: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
+  <meta name="twitter:description" content="Fixed-price DevOps &amp; cloud services from $39: Linux server hardening, Docker &amp; Kubernetes, Proxmox/OpenStack private cloud, NGINX &amp; SSL, CI/CD, monitoring, networking &amp; business email servers.">
   <meta name="twitter:image" content="https://shuvo-halder.github.io/assets/images/og-image.png">
   <meta name="twitter:image:alt" content="Shuvo Halder - System &amp; Cloud Infrastructure Engineer">
 
@@ -48,7 +48,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261123b">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261202">
 
   <!-- Structured Data: Person and WebSite Schema (@graph) -->
   <script type="application/ld+json">
@@ -367,19 +367,21 @@
       <div class="container">
         <header class="section-header reveal-item">
           <span class="section-tag">// services</span>
-          <h2 id="services-heading" class="section-title">Services</h2>
+          <h1 id="services-heading" class="section-title">Services</h1>
           <p class="section-subtitle">DevOps and cloud infrastructure services for startups and small businesses: pick a service, pick a package, and get production-grade infrastructure work - fixed scope, fixed price, no surprises.</p>
-          <p class="section-subtitle">Every gig is delivered by a <a href="/#about">RHCSA and CCNA certified engineer</a> with 3+ years of hands-on production experience - see <a href="/#projects">past projects</a> and <a href="/#experience">work experience</a> before you order. Prices start from $40.</p>
+          <p class="section-subtitle">Every gig is delivered by a <a href="/#about">RHCSA and CCNA certified engineer</a> with 3+ years of hands-on production experience - see <a href="/#projects">past projects</a> and <a href="/#experience">work experience</a> before you order. Prices start from $39.</p>
         </header>
-        <p class="section-subtitle">How it works: 1) choose a gig below &rarr; 2) email or WhatsApp me with your requirements &rarr; 3) get a confirmed price and delivery date before any work starts.</p>
-        <div class="projects-grid">
+        <ol class="steps" aria-label="How it works">
+          <li><strong>Choose a gig</strong> and a package from the list.</li>
+          <li><strong>Send your requirements</strong> by email or WhatsApp.</li>
+          <li><strong>Get a confirmed price and date</strong> before any work starts.</li>
+        </ol>
+        <div class="services-grid">
           <!-- Gig 1: Linux Server Setup & Hardening -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Linux Server Setup & Hardening</h3>
-            <p class="project-description">Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL, the way the Dev.to checklist teaches it: SSH, firewall, fail2ban, updates, backups.</p>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> ufw enable</span></div>
+            <h2 class="project-title">Linux Server Setup & Hardening</h2>
+            <p class="project-description">Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL: SSH, firewall, fail2ban, updates, backups.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">Ubuntu</li>
               <li class="project-tech-item">Debian</li>
@@ -388,20 +390,21 @@
               <li class="project-tech-item">nftables</li>
               <li class="project-tech-item">fail2ban</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $49 &nbsp;|&nbsp; <strong>Standard:</strong> $99 &nbsp;|&nbsp; <strong>Premium:</strong> $199<br>
-              <span>Delivery: 2 / 4 / 7 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Linux%20Server%20Setup%20%26%20Hardening" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$49</dd><dd>2 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$99</dd><dd>4 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$199</dd><dd>7 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Linux%20Server%20Setup%20%26%20Hardening" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 2: Docker & Kubernetes Deployment - live on Fiverr -->
-          <article class="project-card reveal-item">
+          <article class="project-card service-card reveal-item">
             <img class="project-image service-image" src="https://fiverr-res.cloudinary.com/images/q_auto,f_auto/gigs/514518483/original/cdc8005febf37a8e31dd6c507cc8c97894344d0a/set-up-docker-kubernetes-k3s-and-ci-cd-pipeline-for-your-app.png" alt="Docker, Kubernetes k3s and CI/CD pipeline setup service by Shuvo Halder" width="1054" height="629" loading="lazy">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Docker & Kubernetes Deployment</h3>
+            <h2 class="project-title">Docker & Kubernetes Deployment</h2>
             <p class="project-description">Your app containerized and running on Docker or k3s/Kubernetes - with ingress, TLS, CI/CD auto-deploy and basic monitoring. Also live as a Fiverr gig.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">Docker</li>
@@ -410,19 +413,22 @@
               <li class="project-tech-item">Ingress</li>
               <li class="project-tech-item">Helm</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $50 &nbsp;|&nbsp; <strong>Standard:</strong> $150 &nbsp;|&nbsp; <strong>Premium:</strong> $350<br>
-              <span>Delivery: 2 / 5 / 7 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Docker%20%26%20Kubernetes%20Deployment" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a> <a href="https://www.fiverr.com/shuvo_halder/set-up-docker-kubernetes-k3s-and-ci-cd-pipeline-for-your-app" target="_blank" rel="noopener noreferrer" class="project-link-cta">Fiverr <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$50</dd><dd>2 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$150</dd><dd>5 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$350</dd><dd>7 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Docker%20%26%20Kubernetes%20Deployment" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+              <a href="https://www.fiverr.com/shuvo_halder/set-up-docker-kubernetes-k3s-and-ci-cd-pipeline-for-your-app" target="_blank" rel="noopener noreferrer" class="project-link-cta">Fiverr <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 3: Proxmox / VMware / OpenStack Cloud Setup -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Proxmox / VMware / OpenStack Cloud Setup</h3>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> pvecm status</span></div>
+            <h2 class="project-title">Proxmox / VMware / OpenStack Cloud Setup</h2>
             <p class="project-description">Private cloud setup on your own hardware: Proxmox, VMware or OpenStack virtualization, Ceph storage and networking, ready for production workloads.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">Proxmox VE</li>
@@ -430,19 +436,21 @@
               <li class="project-tech-item">OpenStack</li>
               <li class="project-tech-item">Ceph</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $149 &nbsp;|&nbsp; <strong>Standard:</strong> $299 &nbsp;|&nbsp; <strong>Premium:</strong> $599<br>
-              <span>Delivery: 5 / 10 / 14 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Proxmox%20/%20VMware%20/%20OpenStack%20Cloud%20Setup" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$149</dd><dd>5 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$299</dd><dd>10 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$599</dd><dd>14 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Proxmox%20/%20VMware%20/%20OpenStack%20Cloud%20Setup" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 4: NGINX, SSL / Certbot & Website Migration -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">NGINX, SSL / Certbot & Website Migration</h3>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> certbot --nginx</span></div>
+            <h2 class="project-title">NGINX, SSL / Certbot & Website Migration</h2>
             <p class="project-description">NGINX reverse proxy and load balancer setup, auto-renewing Let's Encrypt SSL with Certbot, and zero-downtime website migration.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">NGINX</li>
@@ -450,19 +458,21 @@
               <li class="project-tech-item">Let's Encrypt</li>
               <li class="project-tech-item">Migration</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $39 &nbsp;|&nbsp; <strong>Standard:</strong> $79 &nbsp;|&nbsp; <strong>Premium:</strong> $149<br>
-              <span>Delivery: 2 / 3 / 5 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20NGINX,%20SSL%20/%20Certbot%20%26%20Website%20Migration" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$39</dd><dd>2 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$79</dd><dd>3 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$149</dd><dd>5 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20NGINX,%20SSL%20/%20Certbot%20%26%20Website%20Migration" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 5: CI/CD Pipeline (GitHub Actions) -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">CI/CD Pipeline (GitHub Actions)</h3>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> git push origin main</span></div>
+            <h2 class="project-title">CI/CD Pipeline (GitHub Actions)</h2>
             <p class="project-description">Push-to-deploy pipelines with tests, builds and automated deploys - no more manual SSH-and-pray releases.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">GitHub Actions</li>
@@ -470,19 +480,21 @@
               <li class="project-tech-item">Docker</li>
               <li class="project-tech-item">Deploy</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $59 &nbsp;|&nbsp; <strong>Standard:</strong> $119 &nbsp;|&nbsp; <strong>Premium:</strong> $249<br>
-              <span>Delivery: 3 / 5 / 7 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20CI/CD%20Pipeline%20(GitHub%20Actions)" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$59</dd><dd>3 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$119</dd><dd>5 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$249</dd><dd>7 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20CI/CD%20Pipeline%20(GitHub%20Actions)" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 6: Monitoring Setup (Prometheus + Grafana) -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Monitoring Setup (Prometheus + Grafana)</h3>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> systemctl start prometheus</span></div>
+            <h2 class="project-title">Monitoring Setup (Prometheus + Grafana)</h2>
             <p class="project-description">Server monitoring setup with Prometheus, Grafana and Alertmanager - metrics, alerts and dashboards so you know a server is dying before your users do.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">Prometheus</li>
@@ -490,19 +502,21 @@
               <li class="project-tech-item">Alertmanager</li>
               <li class="project-tech-item">Loki</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $59 &nbsp;|&nbsp; <strong>Standard:</strong> $119 &nbsp;|&nbsp; <strong>Premium:</strong> $229<br>
-              <span>Delivery: 3 / 5 / 7 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Monitoring%20Setup%20(Prometheus%20+%20Grafana)" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$59</dd><dd>3 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$119</dd><dd>5 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$229</dd><dd>7 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Monitoring%20Setup%20(Prometheus%20+%20Grafana)" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 7: Network Setup - MikroTik, BGP / OSPF, VLAN -->
-          <article class="project-card reveal-item">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Network Setup - MikroTik, BGP / OSPF, VLAN</h3>
+          <article class="project-card service-card reveal-item">
+            <div class="service-art" aria-hidden="true"><span><b>$</b> /routing bgp print</span></div>
+            <h2 class="project-title">Network Setup - MikroTik, BGP / OSPF, VLAN</h2>
             <p class="project-description">Office and data-center network setup: MikroTik routers, BGP/OSPF routing, VLAN segmentation, VPN and firewall rules that make sense.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">MikroTik</li>
@@ -511,20 +525,21 @@
               <li class="project-tech-item">VLAN</li>
               <li class="project-tech-item">VPN</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $69 &nbsp;|&nbsp; <strong>Standard:</strong> $139 &nbsp;|&nbsp; <strong>Premium:</strong> $279<br>
-              <span>Delivery: 3 / 5 / 10 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Network%20Setup%20-%20MikroTik,%20BGP%20/%20OSPF,%20VLAN" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$69</dd><dd>3 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$139</dd><dd>5 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$279</dd><dd>10 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Network%20Setup%20-%20MikroTik,%20BGP%20/%20OSPF,%20VLAN" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
           <!-- Gig 8: Business Email Server - Postfix, Dovecot & Roundcube - live on Fiverr -->
-          <article class="project-card reveal-item">
+          <article class="project-card service-card reveal-item">
             <img class="project-image service-image" src="https://fiverr-res.cloudinary.com/images/q_auto,f_auto/gigs/514783503/original/d1df2462d30577cd1a7db25ef8c6fe308d6e87b2/set-up-a-business-email-server-with-postfix-dovecot-and-roundcube.png" alt="Business email server setup with Postfix, Dovecot and Roundcube webmail by Shuvo Halder" width="1142" height="632" loading="lazy">
-            <div class="project-top">
-              <span class="project-folder-icon" aria-hidden="true">$</span>
-            </div>
-            <h3 class="project-title">Business Email Server - Postfix, Dovecot &amp; Roundcube</h3>
+            <h2 class="project-title">Business Email Server - Postfix, Dovecot &amp; Roundcube</h2>
             <p class="project-description">Your own email server on your domain (you@yourcompany.com) - no per-user monthly fees. Setup, tested sending/receiving, and a short guide included.</p>
             <ul class="project-tech-list">
               <li class="project-tech-item">Postfix</li>
@@ -533,10 +548,15 @@
               <li class="project-tech-item">SPF / DKIM / DMARC</li>
               <li class="project-tech-item">SSL/TLS</li>
             </ul>
-            <div class="project-card-footer" style="display:block">
-              <p class="project-description"><strong>Basic:</strong> $40 &nbsp;|&nbsp; <strong>Standard:</strong> $90 &nbsp;|&nbsp; <strong>Premium:</strong> $180<br>
-              <span>Delivery: 2 / 3 / 5 days (Basic / Standard / Premium)</span></p>
-              <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Business%20Email%20Server%20(Postfix%2C%20Dovecot%2C%20Roundcube)" class="project-link-cta">Order this service <span aria-hidden="true">&rarr;</span></a> <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a> <a href="https://www.fiverr.com/shuvo_halder/set-up-a-business-email-server-with-postfix-dovecot-and-roundcube" target="_blank" rel="noopener noreferrer" class="project-link-cta">Fiverr <span aria-hidden="true">&rarr;</span></a>
+            <dl class="price-tiers">
+              <div><dt>Basic</dt><dd class="price">$40</dd><dd>2 days</dd></div>
+              <div><dt>Standard</dt><dd class="price">$90</dd><dd>3 days</dd></div>
+              <div><dt>Premium</dt><dd class="price">$180</dd><dd>5 days</dd></div>
+            </dl>
+            <a href="mailto:shuvohalder59@gmail.com?subject=Service%20inquiry%3A%20Business%20Email%20Server%20(Postfix%2C%20Dovecot%2C%20Roundcube)" class="btn btn-primary service-order">Order by email</a>
+            <div class="service-alt">
+              <a href="https://wa.me/8801710634144" target="_blank" rel="noopener noreferrer" class="project-link-cta">WhatsApp <span aria-hidden="true">&rarr;</span></a>
+              <a href="https://www.fiverr.com/shuvo_halder/set-up-a-business-email-server-with-postfix-dovecot-and-roundcube" target="_blank" rel="noopener noreferrer" class="project-link-cta">Fiverr <span aria-hidden="true">&rarr;</span></a>
             </div>
           </article>
 
@@ -553,27 +573,27 @@
           <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
           <p class="section-subtitle">Answers before you order - anything else, just ask on Email or WhatsApp.</p>
         </header>
-        <div class="projects-grid">
-          <article class="project-card reveal-item">
-            <h3 class="project-title">How do I order a service?</h3>
-            <p class="project-description">Pick a gig below, then order by Email, WhatsApp, or directly on Fiverr where the gig is listed. You get a confirmed price and delivery date before any work starts - no payment surprises.</p>
-          </article>
-          <article class="project-card reveal-item">
-            <h3 class="project-title">What do you need from me to start?</h3>
-            <p class="project-description">Your requirements, plus server or domain access for the job - for example your VPS login, domain name, or app repository. I confirm the plan first and flag anything that needs fixing before setup.</p>
-          </article>
-          <article class="project-card reveal-item">
-            <h3 class="project-title">How fast is delivery?</h3>
-            <p class="project-description">Basic packages start from 2 days; larger Standard and Premium work takes 3 to 14 days depending on scope. Exact delivery times are shown on every gig, and Fiverr gigs also offer fast delivery.</p>
-          </article>
-          <article class="project-card reveal-item">
-            <h3 class="project-title">Do you offer support after delivery?</h3>
-            <p class="project-description">Yes - every gig includes revisions (1 to 6 depending on package) and a written guide where it applies. The business email server gig includes 7 days of free support for work-related issues.</p>
-          </article>
-          <article class="project-card reveal-item">
-            <h3 class="project-title">Can you work on my existing server or cloud?</h3>
-            <p class="project-description">Yes. I work on your VPS, Hetzner, DigitalOcean, AWS, or your own hardware - including Proxmox, VMware, OpenStack, and MikroTik networks already running in production.</p>
-          </article>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How do I order a service?</summary>
+            <p>Pick a gig, then order by Email, WhatsApp, or directly on Fiverr where the gig is listed. You get a confirmed price and delivery date before any work starts - no payment surprises.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What do you need from me to start?</summary>
+            <p>Your requirements, plus server or domain access for the job - for example your VPS login, domain name, or app repository. I confirm the plan first and flag anything that needs fixing before setup.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How fast is delivery?</summary>
+            <p>Basic packages start from 2 days; larger Standard and Premium work takes 3 to 14 days depending on scope. Exact delivery times are shown on every gig, and Fiverr gigs also offer fast delivery.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do you offer support after delivery?</summary>
+            <p>Yes - every gig includes revisions (1 to 6 depending on package) and a written guide where it applies. The business email server gig includes 7 days of free support for work-related issues.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can you work on my existing server or cloud?</summary>
+            <p>Yes. I work on your VPS, Hetzner, DigitalOcean, AWS, or your own hardware - including Proxmox, VMware, OpenStack, and MikroTik networks already running in production.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -629,6 +649,6 @@
   </button>
 
   <!-- Vanilla Scripts -->
-  <script src="/assets/js/main.js?v=20261123b" defer></script>
+  <script src="/assets/js/main.js?v=20261202" defer></script>
 </body>
 </html>

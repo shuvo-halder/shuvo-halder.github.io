@@ -8,7 +8,7 @@
  */
 const DEVTO_CONFIG = {
   username: 'shuvo_h',
-  count: 8,
+  count: 4,
   apiTimeoutMs: 10000,
   cacheTtlMs: 5 * 60 * 1000 // 5 minutes (stale-while-revalidate keeps it fresh)
 };
@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initNavDropdowns();
   initTypingEffect();
-  initHeroTerminal();
   initScrollReveal();
   initNavHighlight();
   initScrollEffects();
@@ -38,7 +37,8 @@ function initTheme() {
   if (!themeToggleBtn) return;
 
   const storageKey = 'portfolio-theme';
-  const savedTheme = localStorage.getItem(storageKey);
+  const readTheme = () => { try { return localStorage.getItem(storageKey); } catch (e) { return null; } };
+  const savedTheme = readTheme();
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   // Determine initial theme: localStorage > system preference > default dark
@@ -49,12 +49,12 @@ function initTheme() {
   themeToggleBtn.addEventListener('click', () => {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
     applyTheme(currentTheme);
-    localStorage.setItem(storageKey, currentTheme);
+    try { localStorage.setItem(storageKey, currentTheme); } catch (e) {}
   });
 
   // Listen for OS system theme changes if user hasn't explicitly saved a choice
   prefersDark.addEventListener('change', (e) => {
-    if (!localStorage.getItem(storageKey)) {
+    if (!readTheme()) {
       currentTheme = e.matches ? 'dark' : 'light';
       applyTheme(currentTheme);
     }
@@ -90,7 +90,13 @@ function initMobileNav() {
     toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 
-  toggleBtn.addEventListener('click', () => toggleMenu());
+  toggleBtn.addEventListener('click', (event) => {
+    toggleMenu();
+    if (event.detail === 0 && navMenu.classList.contains('open')) {
+      const first = navMenu.querySelector('.nav-dropdown-item');
+      if (first) first.focus();
+    }
+  });
 
   // Close when clicking any nav link
   navLinks.forEach(link => {
@@ -160,8 +166,37 @@ function initNavDropdowns() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
+    if (e.key !== 'Escape') return;
+    dropdowns.forEach(dropdown => {
+      if (dropdown.matches(':hover')) dropdown.classList.add('dismissed');
+      if (dropdown.classList.contains('open') && dropdown.contains(document.activeElement)) {
+        dropdown.querySelector('.nav-dropdown-toggle').focus();
+      }
+    });
+    closeAll();
   });
+
+  dropdowns.forEach(dropdown => {
+    dropdown.addEventListener('mouseleave', () => dropdown.classList.remove('dismissed'));
+    dropdown.addEventListener('click', () => dropdown.classList.remove('dismissed'));
+    // Close when keyboard focus moves somewhere else
+    dropdown.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !dropdown.contains(e.relatedTarget)) {
+        dropdown.classList.remove('open');
+        dropdown.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  // On phones every link is listed, so the group names are plain headings
+  const phone = window.matchMedia('(max-width: 768px)');
+  const syncToggles = () => dropdowns.forEach(dropdown => {
+    const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+    if (phone.matches) toggle.setAttribute('tabindex', '-1');
+    else toggle.removeAttribute('tabindex');
+  });
+  phone.addEventListener('change', syncToggles);
+  syncToggles();
 }
 
 /**
@@ -221,248 +256,6 @@ function initTypingEffect() {
 }
 
 /**
- * Utility: HTML Escaping for Safe Terminal Rendering
- */
-function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-/**
- * Client Environment Detection (OS & Browser)
- * Synchronously inspects navigator.userAgent for accurate platform info.
- */
-function detectClientEnvironment() {
-  const ua = navigator.userAgent || '';
-  let os = 'Unknown OS';
-  let browser = 'Unknown Browser';
-
-  // Operating System
-  if (/Windows NT 10.0/i.test(ua)) os = 'Windows 10/11';
-  else if (/Windows NT 6.3/i.test(ua)) os = 'Windows 8.1';
-  else if (/Windows NT 6.2/i.test(ua)) os = 'Windows 8';
-  else if (/Windows NT 6.1/i.test(ua)) os = 'Windows 7';
-  else if (/Windows/i.test(ua)) os = 'Windows';
-  else if (/Android/i.test(ua)) {
-    const m = ua.match(/Android\s+([\d.]+)/i);
-    os = m ? `Android ${m[1]}` : 'Android';
-  } else if (/iPad/i.test(ua)) {
-    const m = ua.match(/OS\s+([\d_]+)/i);
-    os = m ? `iPadOS ${m[1].replace(/_/g, '.')}` : 'iPadOS';
-  } else if (/iPhone|iPod/i.test(ua)) {
-    const m = ua.match(/OS\s+([\d_]+)/i);
-    os = m ? `iOS ${m[1].replace(/_/g, '.')}` : 'iOS';
-  } else if (/Macintosh|Mac OS X/i.test(ua)) {
-    const m = ua.match(/Mac OS X\s+([\d_]+)/i);
-    os = m ? `macOS ${m[1].replace(/_/g, '.')}` : 'macOS';
-  } else if (/CrOS/i.test(ua)) {
-    os = 'ChromeOS';
-  } else if (/Ubuntu/i.test(ua)) {
-    os = 'Ubuntu Linux';
-  } else if (/Linux/i.test(ua)) {
-    os = 'Linux';
-  }
-
-  // Web Browser
-  if (/SamsungBrowser\/([\d.]+)/i.test(ua)) {
-    const m = ua.match(/SamsungBrowser\/([\d.]+)/i);
-    browser = `Samsung Internet ${m ? m[1].split('.')[0] : ''}`.trim();
-  } else if (/Edg\/([\d.]+)/i.test(ua)) {
-    const m = ua.match(/Edg\/([\d.]+)/i);
-    browser = `Edge ${m ? m[1].split('.')[0] : ''}`.trim();
-  } else if (/OPR\/([\d.]+)/i.test(ua) || /Opera\/([\d.]+)/i.test(ua)) {
-    const m = ua.match(/(?:OPR|Opera)\/([\d.]+)/i);
-    browser = `Opera ${m ? m[1].split('.')[0] : ''}`.trim();
-  } else if (/Chrome\/([\d.]+)/i.test(ua)) {
-    const m = ua.match(/Chrome\/([\d.]+)/i);
-    browser = `Chrome ${m ? m[1].split('.')[0] : ''}`.trim();
-  } else if (/Firefox\/([\d.]+)/i.test(ua)) {
-    const m = ua.match(/Firefox\/([\d.]+)/i);
-    browser = `Firefox ${m ? m[1].split('.')[0] : ''}`.trim();
-  } else if (/Version\/([\d.]+).*Safari/i.test(ua)) {
-    const m = ua.match(/Version\/([\d.]+)/i);
-    browser = `Safari ${m ? m[1].split('.')[0] : ''}`.trim();
-  }
-
-  return { os, browser };
-}
-
-/**
- * Client Network Info Fetcher (IP, Location, ISP)
- * Primary: https://ipwho.is/ (CORS-friendly, HTTPS, no API key).
- * Fallback: https://ipinfo.io/json.
- * Uses sessionStorage caching to ensure instantaneous load on subsequent pageviews.
- */
-async function fetchClientNetworkInfo() {
-  const CACHE_KEY = 'sh_visitor_net_v1';
-  try {
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      // Valid for 15 minutes
-      if (parsed && parsed.data && (Date.now() - parsed.ts < 15 * 60 * 1000)) {
-        return parsed.data;
-      }
-    }
-  } catch (e) {
-    // Ignore sessionStorage errors (e.g. private mode restrictions)
-  }
-
-  // Primary API: ipwho.is
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch('https://ipwho.is/', {
-      signal: controller.signal,
-      cache: 'no-cache'
-    });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.success !== false) {
-        const locationParts = [data.city, data.country].filter(Boolean);
-        const result = {
-          ip: data.ip || 'Unavailable',
-          location: locationParts.length ? locationParts.join(', ') : 'Unavailable',
-          isp: data.connection?.isp || data.connection?.org || 'Unavailable'
-        };
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: result, ts: Date.now() }));
-        } catch (e) {}
-        return result;
-      }
-    }
-  } catch (err) {
-    // Primary failed or timed out; proceed to fallback
-  }
-
-  // Fallback API: ipinfo.io
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch('https://ipinfo.io/json', {
-      signal: controller.signal,
-      cache: 'no-cache'
-    });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const data = await res.json();
-      const locationParts = [data.city, data.country].filter(Boolean);
-      const cleanIsp = (data.org || '').replace(/^AS\d+\s*/i, '').trim();
-      const result = {
-        ip: data.ip || 'Unavailable',
-        location: locationParts.length ? locationParts.join(', ') : 'Unavailable',
-        isp: cleanIsp || data.org || 'Unavailable'
-      };
-      try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: result, ts: Date.now() }));
-      } catch (e) {}
-      return result;
-    }
-  } catch (err) {
-    // Fallback failed
-  }
-
-  return {
-    ip: 'Unavailable',
-    location: 'Unavailable',
-    isp: 'Unavailable'
-  };
-}
-
-/**
- * Hero Terminal CLI Display
- * Displays visitor client inspection details: IP, Location, ISP, OS, and Browser.
- * Only the inspection results and prompt are displayed (no command string).
- * Terminal dimensions remain strictly fixed to eliminate any layout shifts.
- * Respects prefers-reduced-motion by rendering complete static output immediately.
- */
-function initHeroTerminal() {
-  const container = document.getElementById('terminal-content');
-  if (!container) return;
-
-  const srTextEl = document.getElementById('terminal-sr-text');
-  const env = detectClientEnvironment();
-  const netPromise = fetchClientNetworkInfo();
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function buildOutputLines(net) {
-    return [
-      { key: 'IP', val: net.ip, isAccent: true },
-      { key: 'Location', val: net.location, isAccent: false },
-      { key: 'ISP', val: net.isp, isAccent: false },
-      { key: 'OS', val: env.os, isAccent: false },
-      { key: 'Browser', val: env.browser, isAccent: false }
-    ];
-  }
-
-  function updateSrText(net) {
-    if (srTextEl) {
-      srTextEl.textContent = `Visitor client details: IP ${net.ip}, location ${net.location}, ISP ${net.isp}, OS ${env.os}, browser ${env.browser}.`;
-    }
-  }
-
-  // Reduced motion: render immediately without animation
-  if (prefersReducedMotion) {
-    netPromise.then(net => {
-      const lines = buildOutputLines(net);
-      let html = '';
-      lines.forEach(item => {
-        html += `<div class="client-info-line">` +
-          `<span class="term-key">${escapeHtml(item.key)}</span>` +
-          `<span class="term-sep">:</span>` +
-          `<span class="term-val${item.isAccent ? ' term-val-accent' : ''}">${escapeHtml(item.val)}</span>` +
-          `</div>`;
-      });
-      html += `<div class="term-line"><span class="term-prompt">$</span> <span class="terminal-cursor-block"></span></div>`;
-      container.innerHTML = html;
-      updateSrText(net);
-    });
-    return;
-  }
-
-  // Initial state: cursor prompt while awaiting network info
-  container.innerHTML = `<div class="term-line"><span class="term-prompt">$</span> <span class="terminal-cursor-block"></span></div>`;
-
-  netPromise.then(net => {
-    const lines = buildOutputLines(net);
-    updateSrText(net);
-    container.innerHTML = '';
-
-    let lineIdx = 0;
-    function streamNextLine() {
-      if (lineIdx < lines.length) {
-        const item = lines[lineIdx];
-        const infoLine = document.createElement('div');
-        infoLine.className = 'client-info-line';
-        infoLine.innerHTML =
-          `<span class="term-key">${escapeHtml(item.key)}</span>` +
-          `<span class="term-sep">:</span>` +
-          `<span class="term-val${item.isAccent ? ' term-val-accent' : ''}">${escapeHtml(item.val)}</span>`;
-        container.appendChild(infoLine);
-        lineIdx++;
-        setTimeout(streamNextLine, 65);
-      } else {
-        // Append final prompt with blinking block cursor
-        const finalPrompt = document.createElement('div');
-        finalPrompt.className = 'term-line';
-        finalPrompt.innerHTML = `<span class="term-prompt">$</span> <span class="terminal-cursor-block"></span>`;
-        container.appendChild(finalPrompt);
-      }
-    }
-
-    setTimeout(streamNextLine, 100);
-  });
-}
-
-/**
  * Scroll Reveal Animations via IntersectionObserver
  * Reveals headings, cards, and text blocks (opacity 0 -> 1, translateY 24px -> 0) over 600ms ease-out.
  * Triggers when about 15% of the element is visible, and plays only once.
@@ -485,7 +278,7 @@ function initScrollReveal() {
     { container: '#public-projects-grid', items: '.project-card' },
     { container: '#private-projects-grid', items: '.project-card' },
     { container: '#articles-grid', items: '.article-card' },
-    { container: '.certs-grid', items: '.cert-card' },
+    { container: '.cert-grid', items: '.cert-card' },
     { container: '.education-grid', items: '.education-card' },
     { container: '.quick-facts-grid', items: '.fact-card' },
     { container: '.secondary-skills-row', items: '.skill-badge' }
@@ -884,6 +677,10 @@ async function initArticles() {
       const descP = document.createElement('p');
       descP.className = 'article-description';
       let desc = article.description.trim();
+      // dev.to often repeats the title at the start of the description
+      if (article.title && desc.startsWith(article.title)) {
+        desc = desc.slice(article.title.length).trim();
+      }
       if (desc.length > 140) {
         desc = desc.substring(0, 137).trim() + '...';
       }

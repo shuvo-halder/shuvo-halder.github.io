@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>(function(){var d=document.documentElement;d.classList.add('js');var t=null;try{t=localStorage.getItem('portfolio-theme')}catch(e){}if(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))d.setAttribute('data-theme','light')})();</script>
   
   <!-- Primary Meta Tags -->
   <title>Shuvo Halder | System &amp; Cloud Infrastructure Engineer</title>
@@ -48,7 +48,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261123b">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261202">
 
   <!-- Structured Data: Person and WebSite Schema (@graph) -->
   <script type="application/ld+json">
@@ -222,7 +222,7 @@
           </p>
 
           <!-- Hero Terminal CLI Typer Component -->
-          <div class="hero-terminal-window" aria-label="Terminal Introduction">
+          <div class="hero-terminal-window" role="group" aria-label="Infrastructure summary">
             <div class="terminal-titlebar">
               <div class="terminal-dots" aria-hidden="true">
                 <span class="dot dot-red"></span>
@@ -232,16 +232,20 @@
               <div class="terminal-title">shuvo@infra: ~</div>
               <div class="terminal-badge" aria-hidden="true">bash</div>
             </div>
-            <div class="terminal-body" id="hero-terminal-body" role="region" aria-live="polite">
-              <div class="sr-only" id="terminal-sr-text">
-                Terminal session inspecting visitor client details: IP address, location, ISP, operating system, and web browser.
-              </div>
-              <div class="terminal-content" id="terminal-content" aria-hidden="true"></div>
+            <div class="terminal-body">
+              <div class="term-line"><span class="term-prompt">$</span> <span class="term-input">./infra-summary</span></div>
+              <div class="client-info-line"><span class="term-key">OpenStack</span><span class="term-sep">:</span><span class="term-val">3-node cluster</span></div>
+              <div class="client-info-line"><span class="term-key">Proxmox VE</span><span class="term-sep">:</span><span class="term-val">3-node cluster</span></div>
+              <div class="client-info-line"><span class="term-key">Ceph</span><span class="term-sep">:</span><span class="term-val">50 TB storage</span></div>
+              <div class="client-info-line"><span class="term-key">Workloads</span><span class="term-sep">:</span><span class="term-val">150+ VMs</span></div>
+              <div class="client-info-line"><span class="term-key">Uptime</span><span class="term-sep">:</span><span class="term-val">99.2%</span></div>
+              <div class="term-line"><span class="term-prompt">$</span> <span class="terminal-cursor-block" aria-hidden="true"></span></div>
             </div>
           </div>
 
           <div class="hero-cta-group">
-            <a href="#projects" class="btn btn-primary">
+            <a href="/services.html" class="btn btn-primary">Hire Me <span aria-hidden="true">&rarr;</span></a>
+            <a href="#projects" class="btn btn-secondary">
               <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
               </svg>
@@ -310,7 +314,7 @@
                 <path d="M12 14l9-5-9-5-9 5 9 5z" />
                 <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
               </svg>
-              <span>B.Sc in CSE, Dhaka International University (expected May 2026)</span>
+              <span>B.Sc in CSE, Dhaka International University (completed May 2026)</span>
             </div>
           </div>
 
@@ -318,27 +322,27 @@
           <div class="quick-facts-grid reveal-item delay-2">
             <div class="fact-card">
               <div class="fact-label">Experience</div>
-              <div class="fact-value">Since 2022: Working in IT</div>
+              <div class="fact-value">In IT since 2022</div>
             </div>
-
             <div class="fact-card">
               <div class="fact-label">Virtualization</div>
               <div class="fact-value">OpenStack &bull; Proxmox &bull; ESXi</div>
             </div>
-
             <div class="fact-card">
               <div class="fact-label">Storage &amp; Orchestration</div>
-              <div class="fact-value">Ceph + k3s</div>
+              <div class="fact-value">50 TB Ceph + k3s</div>
             </div>
-
             <div class="fact-card">
-              <div class="fact-label">Certification</div>
-              <div class="fact-value">RHCSA Certified</div>
+              <div class="fact-label">Scale &amp; Uptime</div>
+              <div class="fact-value">150+ VMs, 99.2% uptime</div>
             </div>
-
+            <div class="fact-card">
+              <div class="fact-label">Certifications</div>
+              <div class="fact-value">RHCSA &bull; CCNA</div>
+            </div>
             <div class="fact-card">
               <div class="fact-label">Location</div>
-              <div class="fact-value">Based in Dhaka, Bangladesh</div>
+              <div class="fact-value">Dhaka, Bangladesh</div>
             </div>
           </div>
         </div>
@@ -484,8 +488,8 @@
                 <span class="timeline-period">May 2025 &ndash; Present</span>
               </div>
               <ul class="timeline-bullets">
-                <li>Installed, configured, and managed OpenStack, Proxmox, and VMware ESXi private cloud infrastructure for scalable virtualization.</li>
-                <li>Configured and deployed Ceph storage clusters, integrating them with lightweight Kubernetes (k3s).</li>
+                <li>Installed, configured, and managed a 3-node OpenStack cluster, a 3-node Proxmox cluster, and VMware ESXi, running 150+ VMs at 99.2% uptime.</li>
+                <li>Configured and deployed 50 TB of Ceph storage, integrated with lightweight Kubernetes (k3s).</li>
                 <li>Deployed and managed scalable containerized workloads using Docker, Kubernetes, and automated CI/CD pipelines.</li>
                 <li>Managed custom email server solutions with a focus on security, uptime, and data protection.</li>
                 <li>Implemented Radius and SNMP monitoring on MikroTik and OLT devices with Grafana-based visualization.</li>
@@ -555,7 +559,7 @@
           <p class="projects-group-desc">Public automation tooling, VPS management platforms, and operational scripts.</p>
         </div>
 
-        <div class="projects-grid">
+        <div class="projects-grid" id="public-projects-grid">
           <!-- Card 1: core-panel -->
           <article class="project-card reveal-item delay-1">
             <div class="project-top">
@@ -921,7 +925,7 @@
         <div class="projects-notice reveal-item">
           <p>
             Some projects are not public due to confidentiality. Demos available on request.
-            <a href="#contact" style="color: var(--accent); margin-left: 0.35rem; font-weight: 600;">Get in touch &rarr;</a>
+            <a href="#contact" class="notice-link">Get in touch &rarr;</a>
           </p>
         </div>
       </div>
@@ -973,6 +977,14 @@
         </header>
 
         <div class="cert-grid">
+          <!-- CCNA -->
+          <article class="cert-card reveal-item">
+            <div class="cert-header">
+              <h3 class="cert-title">Cisco Certified Network Associate (CCNA)</h3>
+            </div>
+            <div class="cert-issuer">Cisco</div>
+          </article>
+
           <!-- Cert 1: RHCSA -->
           <article class="cert-card reveal-item delay-1">
             <div class="cert-header">
@@ -1027,7 +1039,7 @@
           <article class="education-card reveal-item delay-1">
             <h3 class="education-degree">B.Sc in Computer Science and Engineering</h3>
             <div class="education-institution">Dhaka International University</div>
-            <div class="education-meta">Expected May 2026</div>
+            <div class="education-meta">Completed May 2026</div>
           </article>
 
           <article class="education-card reveal-item delay-2">
@@ -1149,6 +1161,6 @@
   </button>
 
   <!-- Vanilla Scripts -->
-  <script src="/assets/js/main.js?v=20261123b" defer></script>
+  <script src="/assets/js/main.js?v=20261202" defer></script>
 </body>
 </html>
