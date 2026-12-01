@@ -112,8 +112,8 @@ export const seedContent: SiteContent = {
       company: 'Plexus Cloud',
       period: 'May 2025 – Present',
       points: [
-        'Installed, configured, and managed OpenStack, Proxmox, and VMware ESXi private cloud infrastructure for scalable virtualization.',
-        'Configured and deployed Ceph storage clusters, integrating them with lightweight Kubernetes (k3s).',
+        'Installed, configured, and managed a 3-node OpenStack cluster, a 3-node Proxmox cluster, and VMware ESXi, running 150+ VMs at 99.2% uptime.',
+        'Configured and deployed 50 TB of Ceph storage, integrated with lightweight Kubernetes (k3s).',
         'Deployed and managed scalable containerized workloads using Docker, Kubernetes, and automated CI/CD pipelines.',
         'Managed custom email server solutions with a focus on security, uptime, and data protection.',
         'Implemented Radius and SNMP monitoring on MikroTik and OLT devices with Grafana-based visualization.',
@@ -289,7 +289,7 @@ export const seedContent: SiteContent = {
       title: 'Linux Server Setup & Hardening',
       slug: 'linux-server-setup-hardening',
       description:
-        'Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL, the way the Dev.to checklist teaches it: SSH, firewall, fail2ban, updates, backups.',
+        'Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL: SSH, firewall, fail2ban, updates, backups.',
       tech: ['Ubuntu', 'Debian', 'RHEL', 'SSH', 'nftables', 'fail2ban'],
       tiers: [
         { name: 'Basic', price: 49, deliveryDays: 2, label: 'Single server hardening' },
@@ -422,8 +422,8 @@ export const seedContent: SiteContent = {
     {
       degree: 'B.Sc in Computer Science and Engineering',
       school: 'Dhaka International University',
-      period: 'Expected May 2026',
-      detail: 'Expected May 2026',
+      period: 'Completed May 2026',
+      detail: 'Completed May 2026',
       order: 1,
       published: true,
     },
@@ -438,31 +438,38 @@ export const seedContent: SiteContent = {
   ],
   certifications: [
     {
+      title: 'Cisco Certified Network Associate (CCNA)',
+      year: '',
+      issuer: 'Cisco',
+      order: 1,
+      published: true,
+    },
+    {
       title: 'Red Hat Certified System Administrator (RHCSA)',
       year: '2025',
       issuer: 'Linux Pathshala Limited',
-      order: 1,
+      order: 2,
       published: true,
     },
     {
       title: 'System & Network Administration (Cisco + MikroTik + Linux)',
       year: '2026',
       issuer: 'CSL Training',
-      order: 2,
+      order: 3,
       published: true,
     },
     {
       title: 'Web Development (PHP, Laravel, MySQL, AJAX, React, Vue.js)',
       year: '2020',
       issuer: 'Creative IT Institute',
-      order: 3,
+      order: 4,
       published: true,
     },
     {
       title: 'Web Design (JavaScript, HTML, Bootstrap, CSS)',
       year: '2019',
       issuer: 'Creative Shaper',
-      order: 4,
+      order: 5,
       published: true,
     },
   ],
@@ -542,7 +549,7 @@ export const seedContent: SiteContent = {
     {
       question: 'How do I order a service?',
       answer:
-        'Pick a gig below, then order by Email, WhatsApp, or directly on Fiverr where the gig is listed. You get a confirmed price and delivery date before any work starts - no payment surprises.',
+        'Pick a gig, then order by Email, WhatsApp, or directly on Fiverr where the gig is listed. You get a confirmed price and delivery date before any work starts - no payment surprises.',
       order: 1,
       published: true,
     },

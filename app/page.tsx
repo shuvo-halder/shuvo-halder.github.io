@@ -5,6 +5,7 @@
 // about //01, skills //02, experience //03, projects //04, articles //05,
 // certifications //06, education //07, contact //08.
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getContent, getArticles } from '../lib/content';
 import { SITE_URL } from '../lib/seed-data';
 import ContactForm from '../components/ContactForm';
@@ -25,10 +26,11 @@ export const metadata: Metadata = {
 
 // Quick facts are static copy from index.html (validated values from the CV).
 const QUICK_FACTS = [
-  { label: 'Experience', value: 'Since 2022: Working in IT' },
+  { label: 'Experience', value: 'In IT since 2022' },
   { label: 'Virtualization', value: 'OpenStack • Proxmox • ESXi' },
-  { label: 'Storage & Orchestration', value: 'Ceph + k3s' },
-  { label: 'Certification', value: 'RHCSA Certified' },
+  { label: 'Storage & Orchestration', value: '50 TB Ceph + k3s' },
+  { label: 'Scale & Uptime', value: '150+ VMs, 99.2% uptime' },
+  { label: 'Certifications', value: 'RHCSA • CCNA' },
   { label: 'Location', value: 'Based in Dhaka, Bangladesh · Open to remote work worldwide' },
 ];
 
@@ -91,7 +93,10 @@ export default async function HomePage() {
             <HeroTerminal />
 
             <div className="hero-cta-group">
-              <a href="#projects" className="btn btn-primary">
+              <Link href="/services" className="btn btn-primary">
+                Hire Me <span aria-hidden="true">&rarr;</span>
+              </Link>
+              <a href="#projects" className="btn btn-secondary">
                 <svg
                   className="btn-icon"
                   fill="none"
@@ -179,7 +184,7 @@ export default async function HomePage() {
                   <path d="M12 14l9-5-9-5-9 5 9 5z" />
                   <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                 </svg>
-                <span>B.Sc in CSE, Dhaka International University (expected May 2026)</span>
+                <span>B.Sc in CSE, Dhaka International University (completed May 2026)</span>
               </div>
             </div>
 
@@ -373,10 +378,7 @@ export default async function HomePage() {
           <div className="projects-notice reveal-item">
             <p>
               Some projects are not public due to confidentiality. Demos available on request.
-              <a
-                href="#contact"
-                style={{ color: 'var(--accent)', marginLeft: '0.35rem', fontWeight: 600 }}
-              >
+              <a href="#contact" className="notice-link">
                 Get in touch &rarr;
               </a>
             </p>
@@ -401,7 +403,7 @@ export default async function HomePage() {
           </header>
 
           <div id="articles-grid" className="articles-grid" aria-live="polite">
-            {articles.slice(0, 8).map((article) => (
+            {articles.slice(0, 4).map((article) => (
               <article key={article.url} className="article-card reveal-item">
                 {article.coverImage.startsWith('https://') && (
                   <div className="article-cover-wrapper">
@@ -507,10 +509,10 @@ export default async function HomePage() {
               .filter((x) => x.published !== false)
               .sort((a, b) => a.order - b.order)
               .map((cert, i) => (
-                <article key={cert.title} className={`cert-card reveal-item delay-${i + 1}`}>
+                <article key={cert.title} className={`cert-card reveal-item delay-${(i % 4) + 1}`}>
                   <div className="cert-header">
                     <h3 className="cert-title">{cert.title}</h3>
-                    <span className="cert-year">{cert.year}</span>
+                    {cert.year && <span className="cert-year">{cert.year}</span>}
                   </div>
                   <div className="cert-issuer">{cert.issuer}</div>
                 </article>

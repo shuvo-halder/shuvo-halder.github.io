@@ -7,7 +7,7 @@
 // Escape / outside click; only one dropdown open at a time.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -65,6 +65,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  // Group whose hover-menu was dismissed with Escape (until the pointer leaves).
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  // On phones every link is listed, so the group names are plain headings.
+  const [phone, setPhone] = useState(false);
+  const openedByKeyboard = useRef(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -98,14 +103,38 @@ export default function Navbar() {
     setOpenGroup(null);
   }, [pathname]);
 
-  // Close open dropdown on Escape / outside click (main.js initNavDropdowns).
   useEffect(() => {
-    if (!openGroup) return;
+    const mq = window.matchMedia('(max-width: 768px)');
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Opened with Enter/Space: move keyboard focus into the menu.
+  useEffect(() => {
+    if (menuOpen && openedByKeyboard.current) {
+      document.querySelector<HTMLElement>('.nav-dropdown-item')?.focus();
+    }
+    openedByKeyboard.current = false;
+  }, [menuOpen]);
+
+  // Close open dropdown on Escape / outside click (main.js initNavDropdowns).
+  // Escape also closes a menu that is only open because the pointer is over it,
+  // and hands focus back to the group button.
+  useEffect(() => {
     const onDocClick = (event: MouseEvent) => {
       if (!(event.target as HTMLElement).closest('.nav-dropdown')) setOpenGroup(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenGroup(null);
+      if (e.key !== 'Escape') return;
+      const hovered = document.querySelector<HTMLElement>('.nav-dropdown:hover');
+      if (hovered?.dataset.group) setDismissed(hovered.dataset.group);
+      const open = document.querySelector<HTMLElement>('.nav-dropdown.open');
+      if (open?.contains(document.activeElement)) {
+        open.querySelector<HTMLElement>('.nav-dropdown-toggle')?.focus();
+      }
+      setOpenGroup(null);
     };
     document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onKey);
@@ -113,7 +142,7 @@ export default function Navbar() {
       document.removeEventListener('click', onDocClick);
       document.removeEventListener('keydown', onKey);
     };
-  }, [openGroup]);
+  }, []);
 
   // Active-section nav highlight (main.js initNavHighlight).
   useEffect(() => {
@@ -186,15 +215,25 @@ export default function Navbar() {
             {GROUPS.map((group) => (
               <div
                 key={group.label}
-                className={`nav-dropdown${openGroup === group.label ? ' open' : ''}`}
+                data-group={group.label}
+                className={`nav-dropdown${openGroup === group.label ? ' open' : ''}${dismissed === group.label ? ' dismissed' : ''}`}
+                onMouseLeave={() => setDismissed(null)}
+                onBlur={(e) => {
+                  // Keyboard focus moved somewhere else: close this group.
+                  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setOpenGroup((current) => (current === group.label ? null : current));
+                  }
+                }}
               >
                 <button
                   type="button"
                   className="nav-link nav-dropdown-toggle"
                   aria-expanded={openGroup === group.label}
                   aria-haspopup="true"
+                  tabIndex={phone ? -1 : undefined}
                   onClick={(e) => {
                     e.stopPropagation();
+                    setDismissed(null);
                     setOpenGroup(openGroup === group.label ? null : group.label);
                   }}
                 >
@@ -267,7 +306,10 @@ export default function Navbar() {
               aria-label="Toggle navigation menu"
               aria-expanded={menuOpen}
               aria-controls="nav-menu"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={(e) => {
+                openedByKeyboard.current = e.detail === 0 && !menuOpen;
+                setMenuOpen(!menuOpen);
+              }}
             >
               <span className="hamburger-line" />
               <span className="hamburger-line" />

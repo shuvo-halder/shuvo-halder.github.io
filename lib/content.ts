@@ -82,7 +82,7 @@ export async function getContent(): Promise<SiteContent> {
 /** Latest Dev.to articles, fetched live with a 1h cache; falls back to seed. */
 export async function getArticles() {
   try {
-    const res = await fetch('https://dev.to/api/articles?username=shuvo_h&per_page=8', {
+    const res = await fetch('https://dev.to/api/articles?username=shuvo_h&per_page=4', {
       next: { revalidate: 3600 },
     });
     if (!res.ok) throw new Error(`dev.to ${res.status}`);

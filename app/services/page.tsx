@@ -6,40 +6,54 @@ import type { ServiceItem } from '../../lib/types';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'DevOps & Cloud Services | Shuvo Halder - Hire from $40',
-  description:
-    'Fixed-price DevOps & cloud services from $40: Linux server hardening, Docker & Kubernetes, Proxmox/OpenStack private cloud, NGINX & SSL, CI/CD, monitoring, networking & business email servers.',
-  alternates: { canonical: `${SITE_URL}/services` },
-  openGraph: {
-    title: 'DevOps & Cloud Services | Shuvo Halder - Hire from $40',
-    description:
-      'Fixed-price DevOps & cloud services from $40: Linux hardening, Docker & Kubernetes, Proxmox/OpenStack, NGINX & SSL, CI/CD, monitoring, networking & email servers.',
-    url: `${SITE_URL}/services`,
-    type: 'website',
-    images: [
-      {
-        url: 'https://shuvo-halder.github.io/assets/images/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Shuvo Halder Portfolio',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'DevOps & Cloud Services | Shuvo Halder - Hire from $40',
-    description:
-      'Fixed-price DevOps & cloud services from $40: Linux hardening, Docker & Kubernetes, Proxmox/OpenStack, NGINX & SSL, CI/CD, monitoring, networking & email servers.',
-    images: ['https://shuvo-halder.github.io/assets/images/og-image.png'],
-  },
+const OG_IMAGE = 'https://shuvo-halder.github.io/assets/images/og-image.png';
+
+function lowestPrice(services: ServiceItem[]): number {
+  return Math.min(...services.flatMap((s) => s.tiers.map((t) => t.price)));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getContent();
+  const from = lowestPrice(content.services.filter((s) => s.published));
+  const title = `DevOps & Cloud Services | Shuvo Halder - Hire from $${from}`;
+  const description = `Fixed-price DevOps & cloud services from $${from}: Linux server hardening, Docker & Kubernetes, Proxmox/OpenStack private cloud, NGINX & SSL, CI/CD, monitoring, networking & business email servers.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE_URL}/services` },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/services`,
+      type: 'website',
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Shuvo Halder Portfolio' }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE] },
+  };
+}
+
+// Services without a Fiverr image get a small terminal "screenshot" instead,
+// so every card in the grid has the same shape.
+const ART_COMMAND: Record<string, string> = {
+  'linux-server-setup-hardening': 'ufw enable',
+  'proxmox-vmware-openstack-cloud': 'pvecm status',
+  'nginx-ssl-certbot-migration': 'certbot --nginx',
+  'cicd-pipeline-github-actions': 'git push origin main',
+  'monitoring-prometheus-grafana': 'systemctl start prometheus',
+  'network-mikrotik-bgp-ospf-vlan': '/routing bgp print',
 };
 
-function ServiceCard({ service, profile }: { service: ServiceItem; profile: { email: string; whatsapp: string } }) {
+function ServiceCard({
+  service,
+  profile,
+}: {
+  service: ServiceItem;
+  profile: { email: string; whatsapp: string };
+}) {
   return (
-    <article className="project-card">
-      {service.imageUrl && (
-        // Plain <img> exactly like the static site's services.html.
+    <article className="project-card service-card">
+      {service.imageUrl ? (
+        // Plain <img>, exactly like the static site's services.html.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           className="project-image service-image"
@@ -49,17 +63,18 @@ function ServiceCard({ service, profile }: { service: ServiceItem; profile: { em
           height={629}
           loading="lazy"
         />
+      ) : (
+        <div className="service-art" aria-hidden="true">
+          <span>
+            <b>$</b> {ART_COMMAND[service.slug] || 'ls /services'}
+          </span>
+        </div>
       )}
-      <div className="project-top">
-        <span className="project-folder-icon" aria-hidden="true">
-          $
-        </span>
-      </div>
-      <h3 className="project-title">
+      <h2 className="project-title">
         <Link href={`/services/${service.slug}`} style={{ color: 'inherit' }}>
           {service.title}
         </Link>
-      </h3>
+      </h2>
       <p className="project-description">{service.description}</p>
       <ul className="project-tech-list">
         {service.tech.map((t) => (
@@ -68,38 +83,34 @@ function ServiceCard({ service, profile }: { service: ServiceItem; profile: { em
           </li>
         ))}
       </ul>
-      {/* Tier line in the static site's format — no invented tier labels here
-          (labels live only on the /services/[slug] detail page). */}
-      <div className="project-card-footer" style={{ display: 'block' }}>
-        <p className="project-description">
-          {service.tiers.map((tier, i) => (
-            <span key={tier.name}>
-              {i > 0 && <>&nbsp;|&nbsp;</>}
-              <strong>{tier.name}:</strong> ${tier.price}
-            </span>
-          ))}
-          <br />
-          <span>
-            Delivery: {service.tiers.map((t) => t.deliveryDays).join(' / ')} days (
-            {service.tiers.map((t) => t.name).join(' / ')})
-          </span>
-        </p>
-        <a
-          href={`mailto:${profile.email}?subject=${encodeURIComponent(`Service inquiry: ${service.title}`)}`}
-          className="project-link-cta"
-        >
-          Order this service <span aria-hidden="true">&rarr;</span>
-        </a>{' '}
+      <dl className="price-tiers">
+        {service.tiers.map((tier) => (
+          <div key={tier.name}>
+            <dt>{tier.name}</dt>
+            <dd className="price">${tier.price}</dd>
+            <dd>
+              {tier.deliveryDays} day{tier.deliveryDays > 1 ? 's' : ''}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <a
+        href={`mailto:${profile.email}?subject=${encodeURIComponent(`Service inquiry: ${service.title}`)}`}
+        className="btn btn-primary service-order"
+      >
+        Order by email
+      </a>
+      <div className="service-alt">
+        <Link href={`/services/${service.slug}`} className="project-link-cta">
+          Details <span aria-hidden="true">&rarr;</span>
+        </Link>
         <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="project-link-cta">
           WhatsApp <span aria-hidden="true">&rarr;</span>
         </a>
         {service.fiverrUrl && (
-          <>
-            {' '}
-            <a href={service.fiverrUrl} target="_blank" rel="noopener noreferrer" className="project-link-cta">
-              Fiverr <span aria-hidden="true">&rarr;</span>
-            </a>
-          </>
+          <a href={service.fiverrUrl} target="_blank" rel="noopener noreferrer" className="project-link-cta">
+            Fiverr <span aria-hidden="true">&rarr;</span>
+          </a>
         )}
       </div>
     </article>
@@ -111,7 +122,7 @@ export default async function ServicesPage() {
   const p = content.profile;
   const services = content.services.filter((s) => s.published);
   const faqs = content.faqs.filter((f) => f.published);
-  const minPrice = Math.min(...services.flatMap((s) => s.tiers.map((t) => t.price)));
+  const minPrice = lowestPrice(services);
 
   const serviceLd = {
     '@context': 'https://schema.org',
@@ -161,9 +172,9 @@ export default async function ServicesPage() {
         <div className="container">
           <header className="section-header reveal-item">
             <span className="section-tag">// services</span>
-            <h2 id="services-heading" className="section-title">
+            <h1 id="services-heading" className="section-title">
               Services
-            </h2>
+            </h1>
             <p className="section-subtitle">
               DevOps and cloud infrastructure services for startups and small businesses: pick a
               service, pick a package, and get production-grade infrastructure work - fixed scope,
@@ -177,11 +188,20 @@ export default async function ServicesPage() {
               from ${minPrice}.
             </p>
           </header>
-          <p className="section-subtitle">
-            How it works: 1) choose a gig below &rarr; 2) email or WhatsApp me with your
-            requirements &rarr; 3) get a confirmed price and delivery date before any work starts.
-          </p>
-          <div className="projects-grid">
+
+          <ol className="steps" aria-label="How it works">
+            <li>
+              <strong>Choose a gig</strong> and a package from the list.
+            </li>
+            <li>
+              <strong>Send your requirements</strong> by email or WhatsApp.
+            </li>
+            <li>
+              <strong>Get a confirmed price and date</strong> before any work starts.
+            </li>
+          </ol>
+
+          <div className="services-grid">
             {services.map((service) => (
               <ServiceCard key={service.slug} service={service} profile={p} />
             ))}
@@ -200,12 +220,12 @@ export default async function ServicesPage() {
               Answers before you order - anything else, just ask on Email or WhatsApp.
             </p>
           </header>
-          <div className="projects-grid">
+          <div className="faq-list">
             {faqs.map((faq) => (
-              <article key={faq.question} className="project-card reveal-item">
-                <h3 className="project-title">{faq.question}</h3>
-                <p className="project-description">{faq.answer}</p>
-              </article>
+              <details key={faq.question} className="faq-item">
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
             ))}
           </div>
         </div>
