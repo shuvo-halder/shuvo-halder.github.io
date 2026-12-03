@@ -57,6 +57,7 @@
 .adm-row-main:hover strong { color: var(--accent); }
 .adm-row-main > span { color: var(--text-secondary); font-size: 0.85rem; }
 .adm-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.adm-full { flex-basis: 100%; }
 .adm-message { border-top: 1px solid var(--border-color); margin-top: 0.75rem; padding-top: 0.75rem; }
 .adm-message p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 1rem; }
 .adm-more { margin-top: 2rem; color: var(--text-secondary); font-size: 0.9rem; }

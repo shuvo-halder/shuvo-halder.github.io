@@ -3,6 +3,7 @@ import { isResetMode } from '../../../lib/auth';
 import { dbConnect } from '../../../lib/db';
 import { LISTS } from '../../../lib/admin-config';
 import { COLLECTIONS, MessageModel, ProfileModel } from '../../../lib/models';
+import RestoreButton from '../../../components/admin/RestoreButton';
 import SetupButton from '../../../components/admin/SetupButton';
 
 export const dynamic = 'force-dynamic';
@@ -102,10 +103,14 @@ export default async function AdminDashboard() {
       )}
 
       <h2>Backup</h2>
-      <p className="adm-muted">Download all content as one file. Uploaded photos and PDFs are not in it.</p>
-      <a className="adm-btn" href="/api/admin/export" download>
-        Download backup
-      </a>
+      <p className="adm-muted">Download all content as one file, or bring back an earlier file. Uploaded photos and PDFs are not in it; they
+        stay under Files.</p>
+      <div className="adm-actions">
+        <a className="adm-btn" href="/api/admin/export" download>
+          Download backup
+        </a>
+        <RestoreButton />
+      </div>
     </>
   );
 }

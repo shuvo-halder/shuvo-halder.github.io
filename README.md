@@ -27,7 +27,8 @@ JWT authentication**.
   resume upload, section headings and on/off switches, hero terminal, quick
   facts, skills, experience, projects, services and prices, FAQ, articles,
   certifications, education, services page text, footer and SEO. Reorder, hide,
-  delete, read messages, change the password, download a backup. Saves appear
+  delete, read messages, change the password, download and
+  restore backups. Saves appear
   on the website right away.
 - **Admin auth** — bcrypt password hash, signed JWT in an `httpOnly`,
   `sameSite=strict` cookie, login rate limit. `middleware.ts` protects the pages
