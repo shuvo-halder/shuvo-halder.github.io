@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "shuvo-portfolio",
+  "name": "shuvo",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "shuvo-portfolio" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "shuvo" }],
   "r2_buckets": [
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "shuvo-portfolio-cache" }
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "shuvo-cache" }
   ],
   "durable_objects": {
     "bindings": [
