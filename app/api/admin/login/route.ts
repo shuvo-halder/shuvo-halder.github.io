@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { allowTry, checkAdminCredentials, clearTries, clientIp, dbDown, startSession } from '../../../../lib/auth';
-import { dbConnect } from '../../../../lib/db';
+import { getRequestDatabase } from '../../../../lib/db';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,25 +12,26 @@ export async function POST(req: NextRequest) {
     }
     if ((process.env.JWT_SECRET || '').length < 32) {
       return NextResponse.json(
-        { error: 'JWT_SECRET is missing or shorter than 32 characters. Add it in Vercel, then redeploy.' },
+        { error: 'JWT_SECRET is missing or shorter than 32 characters. Add it in the deployment environment, then redeploy.' },
         { status: 500 },
       );
     }
-    if (!(await dbConnect())) return dbDown();
+    const db = await getRequestDatabase();
+    if (!db) return dbDown();
 
     const key = `login:${clientIp(req)}`;
-    if (!(await allowTry(key, 8, 15))) {
+    if (!(await allowTry(db, key, 8, 15))) {
       return NextResponse.json({ error: 'Too many tries. Wait 15 minutes and try again.' }, { status: 429 });
     }
-    const adminEmail = await checkAdminCredentials(email, password);
+    const adminEmail = await checkAdminCredentials(db, email, password);
     if (!adminEmail) {
       return NextResponse.json({ error: 'Wrong email or password.' }, { status: 401 });
     }
-    await clearTries(key);
+    await clearTries(db, key);
     await startSession(adminEmail);
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error('admin login failed:', err);
+  } catch {
+    console.error('admin login failed.');
     return NextResponse.json({ error: 'Sign in failed. Please try again.' }, { status: 500 });
   }
 }

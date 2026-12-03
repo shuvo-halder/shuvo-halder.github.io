@@ -1,15 +1,13 @@
 // Change the admin email and password. All other signed-in devices are logged out.
 import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
-import { allowTry, clearTries, getAdminSession, guardAdmin, startSession } from '../../../../lib/auth';
-import { AdminModel } from '../../../../lib/models';
+import { allowTry, clearTries, guardAdmin, startSession } from '../../../../lib/auth';
 import { fail, saveError } from '../../../../lib/admin-store';
 
 export async function PUT(req: NextRequest) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const session = await getAdminSession();
-  if (!session) return fail('Please sign in again.', 401);
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db, session } = access;
 
   const body = await req.json().catch(() => ({}));
   const current = String(body?.currentPassword || '');
@@ -22,12 +20,12 @@ export async function PUT(req: NextRequest) {
   }
 
   const key = `account:${session.email}`;
-  if (!(await allowTry(key, 8, 15))) return fail('Too many tries. Wait 15 minutes and try again.', 429);
-  const admin = await AdminModel.findOne({ email: session.email });
+  if (!(await allowTry(db, key, 8, 15))) return fail('Too many tries. Wait 15 minutes and try again.', 429);
+  const admin = await db.admin.findOne({ email: session.email });
   if (!admin || !(await bcrypt.compare(current, admin.passwordHash))) {
     return fail('Your current password is wrong.', 403);
   }
-  await clearTries(key);
+  await clearTries(db, key);
 
   admin.email = email;
   if (next) admin.passwordHash = await bcrypt.hash(next, 12);

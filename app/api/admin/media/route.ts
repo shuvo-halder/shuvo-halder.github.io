@@ -1,7 +1,6 @@
 // Uploads (photos, PDFs) are kept in MongoDB because Vercel has no writable disk.
 import { NextRequest, NextResponse } from 'next/server';
 import { guardAdmin } from '../../../../lib/auth';
-import { MediaModel } from '../../../../lib/models';
 import { fail, saveError, serialize } from '../../../../lib/admin-store';
 
 export const dynamic = 'force-dynamic';
@@ -24,15 +23,17 @@ function detect(buf: Buffer): string | null {
 }
 
 export async function GET() {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const docs = await MediaModel.find().select('-data').sort({ createdAt: -1 }).limit(300).lean();
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
+  const docs = await db.media.find().select('-data').sort({ createdAt: -1 }).limit(300).lean();
   return NextResponse.json(docs.map(serialize));
 }
 
 export async function POST(req: NextRequest) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
   const form = await req.formData().catch(() => null);
   const file = form?.get('file');
   if (!file || typeof file === 'string') return fail('Choose a file first.');
@@ -41,12 +42,12 @@ export async function POST(req: NextRequest) {
   const mime = detect(data);
   if (!mime) return fail('Only PNG, JPG, WebP, GIF and PDF files can be uploaded.');
 
-  const [used] = await MediaModel.aggregate([{ $group: { _id: null, total: { $sum: '$size' } } }]);
+  const [used] = await db.media.aggregate([{ $group: { _id: null, total: { $sum: '$size' } } }]);
   if ((used?.total || 0) + data.length > MAX_TOTAL) return fail('Upload space is full. Delete old files first.');
 
   const filename = (file.name || 'file').replace(/[^\w.\- ]+/g, '_').slice(-100);
   try {
-    const doc = await MediaModel.create({ filename, mime, size: data.length, data });
+    const doc = await db.media.create({ filename, mime, size: data.length, data });
     return NextResponse.json(
       { _id: String(doc._id), filename, mime, size: data.length, url: `/api/media/${doc._id}` },
       { status: 201 },

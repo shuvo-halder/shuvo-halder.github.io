@@ -1,26 +1,30 @@
 {
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.6",
     "mongoose": "^8.9.5",
-    "next": "^14.2.18",
+    "next": "15.5.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
-  "description": "Dynamic portfolio of Shuvo Halder \u2014 System & Cloud Infrastructure Engineer. Next.js 14, MongoDB Atlas, admin panel with JWT auth.",
+  "description": "Dynamic portfolio of Shuvo Halder — System & Cloud Infrastructure Engineer. Next.js 15, MongoDB Atlas, admin panel with JWT auth.",
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.0",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "wrangler": "^4.171.0"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": "^18.18.0 || ^19.8.0 || >=20.0.0"
   },
   "name": "shuvo-halder-portfolio",
   "private": true,
   "scripts": {
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",

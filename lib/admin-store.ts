@@ -23,7 +23,7 @@ export function saveError(err: unknown) {
   const e = err as { code?: number; name?: string; message?: string };
   if (e.code === 11000) return fail('Another entry already uses this short id / page address. Choose a different one.');
   if (e.name === 'ValidationError') return fail(e.message || 'Some values are not valid.');
-  console.error('admin save failed:', err);
+  console.error('Admin save failed.');
   return fail('Could not save. Please try again.', 500);
 }
 

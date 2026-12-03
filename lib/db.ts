@@ -1,37 +1,37 @@
-// MongoDB connection, cached across serverless invocations.
-// Without a MONGODB_URI the app runs on the seed fallback data
-// (see lib/content.ts) — the public site still renders.
 import mongoose from 'mongoose';
+import { after } from 'next/server';
+import { cache } from 'react';
+import { bindModels, type Database } from './models';
 
-const MONGODB_URI = process.env.MONGODB_URI || '';
-
-declare global {
-  // eslint-disable-next-line no-var
-  var _mongoose: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null } | undefined;
+export async function closeDatabase({ connection }: Database) {
+  // Mongoose can still be building indexes for models used by this request.
+  await Promise.allSettled(Object.values(connection.models).map((model) => model.init()));
+  try {
+    await connection.destroy();
+  } catch {
+    console.error('MongoDB connection cleanup failed.');
+  }
 }
 
-const cached = global._mongoose || { conn: null, promise: null };
-if (!global._mongoose) global._mongoose = cached;
+export async function openDatabase(): Promise<Database | null> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return null;
 
-export async function dbConnect(): Promise<typeof mongoose | null> {
-  if (cached.conn) return cached.conn;
-  if (!MONGODB_URI) return null;
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
-      serverSelectionTimeoutMS: 4000,
-      maxPoolSize: 5,
-    });
-  }
+  const connection = mongoose.createConnection();
   try {
-    cached.conn = await cached.promise;
-    return cached.conn;
-  } catch (err) {
-    cached.promise = null;
-    console.error('MongoDB connection failed, using seed fallback:', (err as Error).message);
+    await connection.openUri(uri, { maxPoolSize: 2, serverSelectionTimeoutMS: 4000 });
+    return bindModels(connection);
+  } catch {
+    await connection.destroy();
+    console.error('MongoDB connection failed.');
     return null;
   }
 }
 
-export function hasDb(): boolean {
-  return Boolean(MONGODB_URI);
-}
+// React shares this promise within one server render. Route handlers obtain it
+// once and pass the database to their helpers. Next closes it after the response.
+export const getRequestDatabase = cache(async () => {
+  const db = await openDatabase();
+  if (db) after(() => closeDatabase(db));
+  return db;
+});

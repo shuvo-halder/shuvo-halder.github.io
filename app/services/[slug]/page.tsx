@@ -11,7 +11,8 @@ export async function generateStaticParams() {
   return content.services.filter((s) => s.published !== false).map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: pendingParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await pendingParams;
   const content = await getContent();
   const service = content.services.find((s) => s.slug === params.slug && s.published !== false);
   if (!service) return { title: 'Service Not Found' };
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function ServiceDetailPage({ params }: { params: { slug: string } }) {
+export default async function ServiceDetailPage({ params: pendingParams }: { params: Promise<{ slug: string }> }) {
+  const params = await pendingParams;
   const content = await getContent();
   const service = content.services.find((s) => s.slug === params.slug && s.published !== false);
   if (!service) notFound();

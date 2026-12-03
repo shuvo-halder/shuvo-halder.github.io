@@ -1,7 +1,5 @@
-// Mongoose models. One collection per content type so the admin panel can
-// CRUD everything independently. All models are registered defensively
-// (mongoose.models) because Next.js hot-reloads modules in development.
-import mongoose, { Schema, type Model } from 'mongoose';
+// Schemas are shared. Each model belongs to the current request's connection.
+import { Schema, type Connection, type Model } from 'mongoose';
 
 const tierSchema = new Schema(
   {
@@ -182,36 +180,32 @@ const rateLimitSchema = new Schema({
   expiresAt: { type: Date, required: true, expires: 0 },
 });
 
-function defineModel(name: string, schema: Schema): Model<any> {
-  return (mongoose.models[name] as Model<any>) || mongoose.model(name, schema);
+export function bindModels(connection: Connection) {
+  function model(name: string, schema: Schema): Model<any> {
+    return connection.models[name] ?? connection.model(name, schema);
+  }
+
+  const collections = {
+    get site() { return model('Setting', settingSchema); },
+    get profile() { return model('Profile', profileSchema); },
+    get skills() { return model('Skill', skillSchema); },
+    get experience() { return model('Experience', experienceSchema); },
+    get projects() { return model('Project', projectSchema); },
+    get services() { return model('Service', serviceSchema); },
+    get education() { return model('Education', educationSchema); },
+    get certifications() { return model('Certification', certificationSchema); },
+    get articles() { return model('Article', articleSchema); },
+    get faqs() { return model('Faq', faqSchema); },
+    get messages() { return model('Message', messageSchema); },
+  } satisfies Record<string, Model<any>>;
+
+  return {
+    connection,
+    collections: collections as Record<string, Model<any>>,
+    get admin() { return model('Admin', adminSchema); },
+    get media() { return model('Media', mediaSchema); },
+    get rateLimit() { return model('RateLimit', rateLimitSchema); },
+  };
 }
 
-export const ProfileModel = defineModel('Profile', profileSchema);
-export const SkillModel = defineModel('Skill', skillSchema);
-export const ExperienceModel = defineModel('Experience', experienceSchema);
-export const ProjectModel = defineModel('Project', projectSchema);
-export const ServiceModel = defineModel('Service', serviceSchema);
-export const EducationModel = defineModel('Education', educationSchema);
-export const CertificationModel = defineModel('Certification', certificationSchema);
-export const ArticleModel = defineModel('Article', articleSchema);
-export const FaqModel = defineModel('Faq', faqSchema);
-export const MessageModel = defineModel('Message', messageSchema);
-export const AdminModel = defineModel('Admin', adminSchema);
-export const SettingModel = defineModel('Setting', settingSchema);
-export const MediaModel = defineModel('Media', mediaSchema);
-export const RateLimitModel = defineModel('RateLimit', rateLimitSchema);
-
-// Registry used by the generic admin API routes.
-export const COLLECTIONS: Record<string, Model<any>> = {
-  site: SettingModel as Model<any>,
-  profile: ProfileModel as Model<any>,
-  skills: SkillModel as Model<any>,
-  experience: ExperienceModel as Model<any>,
-  projects: ProjectModel as Model<any>,
-  services: ServiceModel as Model<any>,
-  education: EducationModel as Model<any>,
-  certifications: CertificationModel as Model<any>,
-  articles: ArticleModel as Model<any>,
-  faqs: FaqModel as Model<any>,
-  messages: MessageModel as Model<any>,
-};
+export type Database = ReturnType<typeof bindModels>;

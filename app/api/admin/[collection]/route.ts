@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isValidObjectId } from 'mongoose';
+import type { Database } from '../../../../lib/models';
 import { guardAdmin } from '../../../../lib/auth';
-import { COLLECTIONS } from '../../../../lib/models';
 import { getCollection } from '../../../../lib/admin-config';
 import { sanitize } from '../../../../lib/admin-sanitize';
 import { mergeSettings } from '../../../../lib/site-settings';
@@ -9,18 +9,20 @@ import { defaultsFor, fail, refreshSite, saveError, serialize } from '../../../.
 
 export const dynamic = 'force-dynamic';
 
-type Ctx = { params: { collection: string } };
+type Ctx = { params: Promise<{ collection: string }> };
 
-function lookup(key: string) {
+function lookup(db: Database, key: string) {
   const config = getCollection(key);
-  return config && Object.hasOwn(COLLECTIONS, key) ? { config, model: COLLECTIONS[key] } : null;
+  return config && Object.hasOwn(db.collections, key) ? { config, model: db.collections[key] } : null;
 }
 
 /** Lists: an array of entries. Singletons (site, profile): one object. */
-export async function GET(_req: NextRequest, { params }: Ctx) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const found = lookup(params.collection);
+export async function GET(_req: NextRequest, { params: pendingParams }: Ctx) {
+  const params = await pendingParams;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
+  const found = lookup(db, params.collection);
   if (!found) return fail('Unknown section.', 404);
   const { config, model } = found;
   if (config.singleton) {
@@ -35,10 +37,12 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 }
 
 /** Create an entry. It goes to the end of the list. */
-export async function POST(req: NextRequest, { params }: Ctx) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const found = lookup(params.collection);
+export async function POST(req: NextRequest, { params: pendingParams }: Ctx) {
+  const params = await pendingParams;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
+  const found = lookup(db, params.collection);
   if (!found || found.config.singleton || found.config.hidden) return fail('Unknown section.', 404);
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== 'object') return fail('Nothing to save.');
@@ -55,10 +59,12 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 }
 
 /** Save a singleton (site, profile). */
-export async function PUT(req: NextRequest, { params }: Ctx) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const found = lookup(params.collection);
+export async function PUT(req: NextRequest, { params: pendingParams }: Ctx) {
+  const params = await pendingParams;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
+  const found = lookup(db, params.collection);
   if (!found?.config.singleton) return fail('Unknown section.', 404);
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== 'object') return fail('Nothing to save.');
@@ -82,10 +88,12 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
 }
 
 /** { ids: [...] } saves a new order. { action: "defaults" } loads the built-in content. */
-export async function PATCH(req: NextRequest, { params }: Ctx) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
-  const found = lookup(params.collection);
+export async function PATCH(req: NextRequest, { params: pendingParams }: Ctx) {
+  const params = await pendingParams;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
+  const found = lookup(db, params.collection);
   if (!found || found.config.hidden) return fail('Unknown section.', 404);
   const { config, model } = found;
   const body = await req.json().catch(() => ({}));

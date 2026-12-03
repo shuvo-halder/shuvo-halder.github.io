@@ -1,16 +1,15 @@
 import Link from 'next/link';
 import { isResetMode } from '../../../lib/auth';
-import { dbConnect } from '../../../lib/db';
+import { getRequestDatabase } from '../../../lib/db';
 import { LISTS } from '../../../lib/admin-config';
-import { COLLECTIONS, MessageModel, ProfileModel } from '../../../lib/models';
 import RestoreButton from '../../../components/admin/RestoreButton';
 import SetupButton from '../../../components/admin/SetupButton';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
-  const conn = await dbConnect();
-  if (!conn) {
+  const db = await getRequestDatabase();
+  if (!db) {
     return (
       <>
         <h1>Dashboard</h1>
@@ -28,13 +27,13 @@ export default async function AdminDashboard() {
       LISTS.map(async (c) => ({
         key: c.key,
         label: c.label,
-        total: await COLLECTIONS[c.key].countDocuments(),
-        off: await COLLECTIONS[c.key].countDocuments({ published: false }),
+        total: await db.collections[c.key].countDocuments(),
+        off: await db.collections[c.key].countDocuments({ published: false }),
       })),
     ),
-    ProfileModel.exists({}),
-    MessageModel.countDocuments({ read: { $ne: true } }),
-    MessageModel.find().sort({ createdAt: -1 }).limit(4).lean(),
+    db.collections.profile.exists({}),
+    db.collections.messages.countDocuments({ read: { $ne: true } }),
+    db.collections.messages.find().sort({ createdAt: -1 }).limit(4).lean(),
   ]);
 
   return (

@@ -2,19 +2,7 @@
 // Tries MongoDB first; on any failure (no MONGODB_URI, DB down, empty
 // collections) falls back to the real seed data so the site always renders.
 import { cache } from 'react';
-import { dbConnect } from './db';
-import {
-  ArticleModel,
-  CertificationModel,
-  EducationModel,
-  ExperienceModel,
-  FaqModel,
-  ProfileModel,
-  ProjectModel,
-  ServiceModel,
-  SettingModel,
-  SkillModel,
-} from './models';
+import { closeDatabase, openDatabase } from './db';
 import { seedContent } from './seed-data';
 import { mergeSettings, SITE_DEFAULTS, type SiteSettings } from './site-settings';
 import type { ArticleItem, SiteContent } from './types';
@@ -33,21 +21,21 @@ function sortByOrder<T extends { order?: number }>(items: T[]): T[] {
 // Once the database has a profile it is the only source: an empty section
 // means the admin emptied it, so the seed text must not come back.
 export const getContent = cache(async (): Promise<SiteContent> => {
+  const db = await openDatabase();
   try {
-    const conn = await dbConnect();
-    if (!conn) return seedContent;
+    if (!db) return seedContent;
     const [site, profile, skills, experience, projects, services, education, certifications, articles, faqs] =
       await Promise.all([
-        SettingModel.findOne().lean(),
-        ProfileModel.findOne().lean(),
-        SkillModel.find().lean(),
-        ExperienceModel.find().lean(),
-        ProjectModel.find().lean(),
-        ServiceModel.find().lean(),
-        EducationModel.find().lean(),
-        CertificationModel.find().lean(),
-        ArticleModel.find().lean(),
-        FaqModel.find().lean(),
+        db.collections.site.findOne().lean(),
+        db.collections.profile.findOne().lean(),
+        db.collections.skills.find().lean(),
+        db.collections.experience.find().lean(),
+        db.collections.projects.find().lean(),
+        db.collections.services.find().lean(),
+        db.collections.education.find().lean(),
+        db.collections.certifications.find().lean(),
+        db.collections.articles.find().lean(),
+        db.collections.faqs.find().lean(),
       ]);
     const live = Boolean(profile);
     const pick = <T extends { order?: number }>(docs: unknown[], seed: T[]): T[] =>
@@ -67,9 +55,11 @@ export const getContent = cache(async (): Promise<SiteContent> => {
       articles: pick(articles, seedContent.articles),
       faqs: pick(faqs, seedContent.faqs),
     };
-  } catch (err) {
-    console.error('getContent failed, using seed fallback:', (err as Error).message);
+  } catch {
+    console.error('MongoDB content read failed, using seed fallback.');
     return seedContent;
+  } finally {
+    if (db) await closeDatabase(db);
   }
 });
 

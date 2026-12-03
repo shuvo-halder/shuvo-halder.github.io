@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getContent } from '../../../lib/content';
 
+export const dynamic = 'force-static';
 export const revalidate = 60;
 
 // Public read-only API: the published site content as JSON.

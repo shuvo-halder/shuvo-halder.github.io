@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbConnect } from '../../../lib/db';
-import { MessageModel } from '../../../lib/models';
+import { getRequestDatabase } from '../../../lib/db';
 import { allowTry, clientIp } from '../../../lib/auth';
 
 // Public contact form: saves a Message to MongoDB (or returns a clear
@@ -28,20 +27,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Message must be at least 10 characters.' }, { status: 400 });
     }
 
-    const conn = await dbConnect();
-    if (!conn) {
+    const db = await getRequestDatabase();
+    if (!db) {
       return NextResponse.json(
         { error: 'Message service is not configured yet (database missing). Please email directly.' },
         { status: 503 }
       );
     }
-    if (!(await allowTry(`contact:${clientIp(req)}`, 5, 60))) {
+    if (!(await allowTry(db, `contact:${clientIp(req)}`, 5, 60))) {
       return NextResponse.json({ error: 'Too many messages. Please try again in an hour.' }, { status: 429 });
     }
-    const saved = await MessageModel.create({ name, email, subject, message });
+    const saved = await db.collections.messages.create({ name, email, subject, message });
     return NextResponse.json({ ok: true, id: String(saved._id) }, { status: 201 });
-  } catch (err) {
-    console.error('contact POST failed:', err);
+  } catch {
+    console.error('contact POST failed.');
     return NextResponse.json({ error: 'Could not send message. Please try again later.' }, { status: 500 });
   }
 }

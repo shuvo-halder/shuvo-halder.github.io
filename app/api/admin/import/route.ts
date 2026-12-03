@@ -5,7 +5,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { guardAdmin } from '../../../../lib/auth';
 import { ADMIN_COLLECTIONS, EDITABLE } from '../../../../lib/admin-config';
 import { sanitize } from '../../../../lib/admin-sanitize';
-import { COLLECTIONS, MediaModel, MessageModel } from '../../../../lib/models';
 import { fail, refreshSite, saveError } from '../../../../lib/admin-store';
 
 export const dynamic = 'force-dynamic';
@@ -21,8 +20,9 @@ function date(v: unknown): Date {
 }
 
 export async function POST(req: NextRequest) {
-  const blocked = await guardAdmin();
-  if (blocked) return blocked;
+  const access = await guardAdmin();
+  if (access instanceof NextResponse) return access;
+  const { db } = access;
 
   const file: unknown = await req.json().catch(() => null);
   if (!isDoc(file) || !ADMIN_COLLECTIONS.every((c) => Array.isArray(file[c.key]))) {
@@ -80,15 +80,16 @@ export async function POST(req: NextRequest) {
 
   try {
     // Unique indexes cannot be built inside the transaction, so make sure first.
-    await Promise.all(ready.map(({ key }) => COLLECTIONS[key].init()));
-    await mongoose.connection.transaction(async (session) => {
+    await Promise.all(ready.map(({ key }) => db.collections[key].init()));
+    if (messages.length) await db.collections.messages.init();
+    await db.connection.transaction(async (session) => {
       for (const { key, docs } of ready) {
-        await COLLECTIONS[key].deleteMany({}, { session });
-        if (docs.length) await COLLECTIONS[key].insertMany(docs, { session });
+        await db.collections[key].deleteMany({}, { session });
+        if (docs.length) await db.collections[key].insertMany(docs, { session });
       }
       // Messages are only added, so nothing that arrived later is lost.
       if (messages.length) {
-        await MessageModel.bulkWrite(
+        await db.collections.messages.bulkWrite(
           messages.map(({ _id, ...rest }) => ({
             updateOne: {
               filter: { _id },
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
   }
 
   refreshSite();
-  const found = await MediaModel.countDocuments({ _id: { $in: [...usedFiles] } });
+  const found = await db.media.countDocuments({ _id: { $in: [...usedFiles] } });
   return NextResponse.json({
     ok: true,
     count: ready.reduce((n, r) => n + r.docs.length, 0),
