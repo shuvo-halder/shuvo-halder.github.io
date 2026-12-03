@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbConnect } from '../../../lib/db';
 import { MessageModel } from '../../../lib/models';
+import { allowTry, clientIp } from '../../../lib/auth';
 
 // Public contact form: saves a Message to MongoDB (or returns a clear
 // error when the database is not configured, so the form never lies).
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    // Hidden field: people leave it empty, bots fill it in.
+    if (body.website) return NextResponse.json({ ok: true }, { status: 201 });
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim();
     const subject = String(body.subject || '').trim();
@@ -31,6 +34,9 @@ export async function POST(req: NextRequest) {
         { error: 'Message service is not configured yet (database missing). Please email directly.' },
         { status: 503 }
       );
+    }
+    if (!(await allowTry(`contact:${clientIp(req)}`, 5, 60))) {
+      return NextResponse.json({ error: 'Too many messages. Please try again in an hour.' }, { status: 429 });
     }
     const saved = await MessageModel.create({ name, email, subject, message });
     return NextResponse.json({ ok: true, id: String(saved._id) }, { status: 201 });

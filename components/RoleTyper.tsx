@@ -13,7 +13,7 @@ export default function RoleTyper({ roles }: { roles: string[] }) {
     if (!roles.length) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
-      setText('System & Cloud Infrastructure Engineer');
+      setText(roles[0]);
       return;
     }
     let roleIndex = 0;

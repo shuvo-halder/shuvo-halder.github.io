@@ -5,12 +5,19 @@
 //   2. lib/content.ts returns it as a fallback when the DB is empty or
 //      unreachable, so the public site always renders,
 //   3. the admin panel starts from it after the first seed.
+import { SITE_DEFAULTS } from './site-settings';
 import type { SiteContent } from './types';
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://shuvo-halder.github.io';
+// NEXT_PUBLIC_SITE_URL wins; on Vercel the production domain is the fallback.
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'https://shuvo-halder.github.io')
+).replace(/\/+$/, '');
 
 export const seedContent: SiteContent = {
+  site: SITE_DEFAULTS,
   profile: {
     name: 'Shuvo Halder',
     role: 'System & Cloud Infrastructure Engineer',
@@ -288,6 +295,7 @@ export const seedContent: SiteContent = {
     {
       title: 'Linux Server Setup & Hardening',
       slug: 'linux-server-setup-hardening',
+      bannerCommand: 'ufw enable',
       description:
         'Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL: SSH, firewall, fail2ban, updates, backups.',
       tech: ['Ubuntu', 'Debian', 'RHEL', 'SSH', 'nftables', 'fail2ban'],
@@ -322,6 +330,7 @@ export const seedContent: SiteContent = {
     {
       title: 'Proxmox / VMware / OpenStack Cloud Setup',
       slug: 'proxmox-vmware-openstack-cloud',
+      bannerCommand: 'pvecm status',
       description:
         'Private cloud setup on your own hardware: Proxmox, VMware or OpenStack virtualization, Ceph storage and networking, ready for production workloads.',
       tech: ['Proxmox VE', 'VMware ESXi', 'OpenStack', 'Ceph'],
@@ -338,6 +347,7 @@ export const seedContent: SiteContent = {
     {
       title: 'NGINX, SSL / Certbot & Website Migration',
       slug: 'nginx-ssl-certbot-migration',
+      bannerCommand: 'certbot --nginx',
       description:
         "NGINX reverse proxy and load balancer setup, auto-renewing Let's Encrypt SSL with Certbot, and zero-downtime website migration.",
       tech: ['NGINX', 'Certbot', "Let's Encrypt", 'Migration'],
@@ -354,6 +364,7 @@ export const seedContent: SiteContent = {
     {
       title: 'CI/CD Pipeline (GitHub Actions)',
       slug: 'cicd-pipeline-github-actions',
+      bannerCommand: 'git push origin main',
       description:
         'Push-to-deploy pipelines with tests, builds and automated deploys — no more manual SSH-and-pray releases.',
       tech: ['GitHub Actions', 'CI/CD', 'Docker', 'Deploy'],
@@ -370,6 +381,7 @@ export const seedContent: SiteContent = {
     {
       title: 'Monitoring Setup (Prometheus + Grafana)',
       slug: 'monitoring-prometheus-grafana',
+      bannerCommand: 'systemctl start prometheus',
       description:
         'Server monitoring setup with Prometheus, Grafana and Alertmanager — metrics, alerts and dashboards so you know a server is dying before your users do.',
       tech: ['Prometheus', 'Grafana', 'Alertmanager', 'Loki'],
@@ -386,6 +398,7 @@ export const seedContent: SiteContent = {
     {
       title: 'Network Setup — MikroTik, BGP / OSPF, VLAN',
       slug: 'network-mikrotik-bgp-ospf-vlan',
+      bannerCommand: '/routing bgp print',
       description:
         'Office and data-center network setup: MikroTik routers, BGP/OSPF routing, VLAN segmentation, VPN and firewall rules that make sense.',
       tech: ['MikroTik', 'BGP', 'OSPF', 'VLAN', 'VPN'],

@@ -5,25 +5,28 @@ import Footer from '../components/Footer';
 import ScrollChrome from '../components/ScrollChrome';
 import ScrollReveal from '../components/ScrollReveal';
 import { getContent } from '../lib/content';
+import SiteChrome from '../components/SiteChrome';
 import { SITE_URL } from '../lib/seed-data';
-
-const OG_IMAGE = 'https://shuvo-halder.github.io/assets/images/og-image.png';
+import { section, SECTIONS } from '../lib/site-settings';
 
 // Same theme-color as the static site's head; Navbar updates it on toggle.
 export const viewport: Viewport = { themeColor: '#0a0e17' };
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  const title = site.seoTitle;
+  const description = site.seoDescription;
+  return {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Shuvo Halder | System & Cloud Infrastructure Engineer',
+    default: title,
     template: '%s | Shuvo Halder',
   },
-  description:
-    'System & Cloud Infrastructure Engineer in Dhaka, Bangladesh specializing in OpenStack, Proxmox, VMware ESXi, Ceph storage, Kubernetes, Linux, and networking.',
+  description,
   authors: [{ name: 'Shuvo Halder' }],
   robots: { index: true, follow: true, 'max-image-preview': 'large' },
   // Same as the static site's head.
-  verification: { google: 'K8mo0_NpGWgWPjdvIsjIHftorGojaTw3g4eWcybtNnE' },
+  verification: site.googleVerification ? { google: site.googleVerification } : undefined,
   // Hotlinked from the static site: the GitHub push tools reject binary
   // uploads, same as the hero photo.
   icons: {
@@ -43,20 +46,19 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Shuvo Halder Portfolio',
     url: SITE_URL,
-    title: 'Shuvo Halder | System & Cloud Infrastructure Engineer',
-    description:
-      'System & Cloud Infrastructure Engineer in Dhaka, Bangladesh specializing in OpenStack, Proxmox, VMware ESXi, Ceph storage, Kubernetes, Linux, and networking.',
+    title,
+    description,
     locale: 'en_US',
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Shuvo Halder Portfolio' }],
+    images: site.seoImage ? [{ url: site.seoImage, width: 1200, height: 630, alt: title }] : undefined,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shuvo Halder | System & Cloud Infrastructure Engineer',
-    description:
-      'System & Cloud Infrastructure Engineer in Dhaka, Bangladesh specializing in OpenStack, Proxmox, VMware ESXi, Ceph storage, Kubernetes, Linux, and networking.',
-    images: [OG_IMAGE],
+    title,
+    description,
+    images: site.seoImage ? [site.seoImage] : undefined,
   },
 };
+}
 
 // Set the saved theme before first paint to avoid a flash.
 // Key 'portfolio-theme', OS prefers-color-scheme fallback, dark = no attribute.
@@ -67,6 +69,8 @@ const jsClassScript = `document.documentElement.classList.add('js');`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const content = await getContent();
+  const { site } = content;
+  const hidden = SECTIONS.filter((s) => !section(site, s.id).show).map((s) => `/#${s.id}`);
   const personLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -80,9 +84,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         description: content.profile.tagline,
         email: content.profile.email,
         address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
-        worksFor: { '@type': 'Organization', name: 'Plexus Cloud' },
-        alumniOf: { '@type': 'EducationalOrganization', name: 'Dhaka International University' },
-        sameAs: [content.profile.github, content.profile.linkedin, content.profile.devto],
+        worksFor: { '@type': 'Organization', name: site.employer },
+        alumniOf: { '@type': 'EducationalOrganization', name: site.school },
+        sameAs: [content.profile.github, content.profile.linkedin, content.profile.devto].filter(Boolean),
         knowsAbout: [
           'Cloud Infrastructure', 'OpenStack', 'Proxmox VE', 'VMware ESXi', 'Ceph Storage',
           'Kubernetes', 'Docker', 'Linux Administration', 'Bash Scripting', 'DevOps', 'CI/CD',
@@ -115,15 +119,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: jsClassScript }} />
       </head>
       <body>
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <Navbar />
-        <div className="navbar-spacer" aria-hidden="true" />
-        <main id="main-content">{children}</main>
-        <Footer profile={content.profile} />
-        <ScrollChrome />
-        <ScrollReveal />
+        <SiteChrome
+          header={
+            <>
+              <a href="#main-content" className="skip-link">
+                Skip to main content
+              </a>
+              <Navbar
+                brand={{ user: site.brandUser, host: site.brandHost, path: site.brandPath }}
+                hidden={hidden}
+              />
+              <div className="navbar-spacer" aria-hidden="true" />
+            </>
+          }
+          footer={
+            <>
+              <Footer profile={content.profile} text={site.footerText} showAdmin={site.showAdminLink} />
+              <ScrollChrome />
+              <ScrollReveal />
+            </>
+          }
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

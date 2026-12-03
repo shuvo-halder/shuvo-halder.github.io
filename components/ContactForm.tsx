@@ -10,12 +10,14 @@ export default function ContactForm() {
     e.preventDefault();
     setStatus('sending');
     setError('');
-    const form = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
     const payload = {
       name: String(form.get('name') || ''),
       email: String(form.get('email') || ''),
       subject: String(form.get('subject') || ''),
       message: String(form.get('message') || ''),
+      website: String(form.get('website') || ''),
     };
     try {
       const res = await fetch('/api/contact', {
@@ -25,7 +27,7 @@ export default function ContactForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to send message.');
-      (e.target as HTMLFormElement).reset();
+      formEl.reset();
       setStatus('ok');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message.');
@@ -53,6 +55,7 @@ export default function ContactForm() {
           <textarea id="cf-message" name="message" required minLength={10} maxLength={5000} placeholder="Tell me about your infrastructure needs…" />
         </div>
       </div>
+      <input name="website" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="contact-actions">
         <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send Message →'}

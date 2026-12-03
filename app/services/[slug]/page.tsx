@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContent } from '../../../lib/content';
@@ -9,20 +8,21 @@ export const revalidate = 60;
 
 export async function generateStaticParams() {
   const content = await getContent();
-  return content.services.map((s) => ({ slug: s.slug }));
+  return content.services.filter((s) => s.published !== false).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const content = await getContent();
-  const service = content.services.find((s) => s.slug === params.slug);
+  const service = content.services.find((s) => s.slug === params.slug && s.published !== false);
   if (!service) return { title: 'Service Not Found' };
-  const min = Math.min(...service.tiers.map((t) => t.price));
+  const prices = service.tiers.map((t) => t.price);
+  const title = prices.length ? `${service.title} — from $${Math.min(...prices)}` : service.title;
   return {
-    title: `${service.title} — from $${min}`,
+    title,
     description: service.description,
     alternates: { canonical: `${SITE_URL}/services/${service.slug}` },
     openGraph: {
-      title: `${service.title} — from $${min} | Shuvo Halder`,
+      title,
       description: service.description,
       url: `${SITE_URL}/services/${service.slug}`,
       type: 'website',
@@ -33,10 +33,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 export default async function ServiceDetailPage({ params }: { params: { slug: string } }) {
   const content = await getContent();
-  const service = content.services.find((s) => s.slug === params.slug && s.published);
+  const service = content.services.find((s) => s.slug === params.slug && s.published !== false);
   if (!service) notFound();
   const p = content.profile;
-  const others = content.services.filter((s) => s.published && s.slug !== service.slug).slice(0, 3);
+  const others = content.services.filter((s) => s.published !== false && s.slug !== service.slug).slice(0, 3);
 
   const ld = {
     '@context': 'https://schema.org',
@@ -71,12 +71,14 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
             {service.title}
           </h1>
           {service.imageUrl && (
-            <Image
+            // Plain <img>: next/image stops the page for hosts it does not know.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               src={service.imageUrl}
               alt={`${service.title} service by Shuvo Halder`}
               width={1054}
               height={629}
-              style={{ borderRadius: '10px', margin: '1.25rem 0' }}
+              style={{ borderRadius: '10px', margin: '1.25rem 0', height: 'auto' }}
             />
           )}
           <p className="section-subtitle">{service.description}</p>
@@ -88,6 +90,8 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
             ))}
           </ul>
 
+          {service.tiers.length > 0 && (
+            <>
           <h2 className="project-title" style={{ marginTop: '1.5rem' }}>
             Packages
           </h2>
@@ -95,13 +99,15 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
             {service.tiers.map((tier) => (
               <li key={tier.name}>
                 <span>
-                  <strong>{tier.name}</strong> — {tier.label} · {tier.deliveryDays} day
+                  <strong>{tier.name}</strong> — {tier.label && `${tier.label} · `} {tier.deliveryDays} day
                   {tier.deliveryDays > 1 ? 's' : ''} delivery
                 </span>
                 <span className="tier-price">${tier.price}</span>
               </li>
             ))}
           </ul>
+            </>
+          )}
 
           <div className="contact-actions">
             <a
@@ -110,9 +116,11 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
             >
               Order by Email
             </a>
+            {p.whatsapp && (
             <a href={p.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               WhatsApp {p.phone}
             </a>
+            )}
             {service.fiverrUrl && (
               <a href={service.fiverrUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
                 Order on Fiverr →
@@ -135,9 +143,9 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
                     </h3>
                     <p className="project-description">{o.description}</p>
                     <div className="project-card-footer">
-                      <span className="tier-price">
-                        from ${Math.min(...o.tiers.map((t) => t.price))}
-                      </span>
+                      {o.tiers.length > 0 && (
+                        <span className="tier-price">from ${Math.min(...o.tiers.map((t) => t.price))}</span>
+                      )}
                     </div>
                   </article>
                 ))}

@@ -1,6 +1,7 @@
 // Content loading for public pages.
 // Tries MongoDB first; on any failure (no MONGODB_URI, DB down, empty
 // collections) falls back to the real seed data so the site always renders.
+import { cache } from 'react';
 import { dbConnect } from './db';
 import {
   ArticleModel,
@@ -11,10 +12,12 @@ import {
   ProfileModel,
   ProjectModel,
   ServiceModel,
+  SettingModel,
   SkillModel,
 } from './models';
 import { seedContent } from './seed-data';
-import type { SiteContent } from './types';
+import { mergeSettings, SITE_DEFAULTS } from './site-settings';
+import type { ArticleItem, SiteContent } from './types';
 
 function plain<T>(docs: unknown[]): T[] {
   return (docs as Array<Record<string, unknown>>).map((d) => {
@@ -27,12 +30,15 @@ function sortByOrder<T extends { order?: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-export async function getContent(): Promise<SiteContent> {
+// Once the database has a profile it is the only source: an empty section
+// means the admin emptied it, so the seed text must not come back.
+export const getContent = cache(async (): Promise<SiteContent> => {
   try {
     const conn = await dbConnect();
     if (!conn) return seedContent;
-    const [profile, skills, experience, projects, services, education, certifications, articles, faqs] =
+    const [site, profile, skills, experience, projects, services, education, certifications, articles, faqs] =
       await Promise.all([
+        SettingModel.findOne().lean(),
         ProfileModel.findOne().lean(),
         SkillModel.find().lean(),
         ExperienceModel.find().lean(),
@@ -43,68 +49,65 @@ export async function getContent(): Promise<SiteContent> {
         ArticleModel.find().lean(),
         FaqModel.find().lean(),
       ]);
-    // Empty DB (not seeded yet) -> seed fallback.
-    if (!profile && skills.length === 0 && services.length === 0) return seedContent;
-    // Merge the DB profile over the seed profile so a profile document
-    // seeded from an older seed (missing newer fields like imageUrl or
-    // resumeUrl) can never crash a page that reads them.
+    const live = Boolean(profile);
+    const pick = <T extends { order?: number }>(docs: unknown[], seed: T[]): T[] =>
+      docs.length || live ? sortByOrder(plain<T>(docs)) : seed;
     return {
+      site: site ? mergeSettings(plain<Record<string, unknown>>([site])[0]) : SITE_DEFAULTS,
+      // Merged over the seed so an old profile missing newer fields still renders.
       profile: profile
-        ? { ...seedContent.profile, ...(plain([profile])[0] as SiteContent['profile']) }
+        ? { ...seedContent.profile, ...plain<SiteContent['profile']>([profile])[0] }
         : seedContent.profile,
-      skills: skills.length ? sortByOrder(plain(skills) as SiteContent['skills']) : seedContent.skills,
-      experience: experience.length
-        ? sortByOrder(plain(experience) as SiteContent['experience'])
-        : seedContent.experience,
-      projects: projects.length
-        ? sortByOrder(plain(projects) as SiteContent['projects'])
-        : seedContent.projects,
-      services: services.length
-        ? sortByOrder(plain(services) as SiteContent['services'])
-        : seedContent.services,
-      education: education.length
-        ? sortByOrder(plain(education) as SiteContent['education'])
-        : seedContent.education,
-      certifications: certifications.length
-        ? sortByOrder(plain(certifications) as SiteContent['certifications'])
-        : seedContent.certifications,
-      articles: articles.length
-        ? sortByOrder(plain(articles) as SiteContent['articles'])
-        : seedContent.articles,
-      faqs: faqs.length ? sortByOrder(plain(faqs) as SiteContent['faqs']) : seedContent.faqs,
+      skills: pick(skills, seedContent.skills),
+      experience: pick(experience, seedContent.experience),
+      projects: pick(projects, seedContent.projects),
+      services: pick(services, seedContent.services),
+      education: pick(education, seedContent.education),
+      certifications: pick(certifications, seedContent.certifications),
+      articles: pick(articles, seedContent.articles),
+      faqs: pick(faqs, seedContent.faqs),
     };
   } catch (err) {
     console.error('getContent failed, using seed fallback:', (err as Error).message);
     return seedContent;
   }
-}
+});
 
-/** Latest Dev.to articles, fetched live with a 1h cache; falls back to seed. */
-export async function getArticles() {
+/** Articles for the home page: live from dev.to (1h cache) or the admin list. */
+export async function getArticles(): Promise<ArticleItem[]> {
+  const { site, articles } = await getContent();
+  const count = Math.min(Math.max(Math.round(Number(site.articlesCount)) || 4, 1), 12);
+  const own = articles.filter((a) => a.published !== false).slice(0, count);
+  if (site.articlesSource === 'database' || !site.devtoUsername) return own;
   try {
-    const res = await fetch('https://dev.to/api/articles?username=shuvo_h&per_page=4', {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) throw new Error(`dev.to ${res.status}`);
-    const data = await res.json();
-    if (!Array.isArray(data) || data.length === 0) throw new Error('empty dev.to response');
-    // Newest first, like the static site's main.js.
-    data.sort(
-      (a: Record<string, unknown>, b: Record<string, unknown>) =>
-        new Date(String(b.published_at || 0)).getTime() - new Date(String(a.published_at || 0)).getTime(),
+    const res = await fetch(
+      `https://dev.to/api/articles?username=${encodeURIComponent(site.devtoUsername)}&per_page=${count}`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) },
     );
-    return data.map((a: Record<string, unknown>, i: number) => ({
-      title: String(a.title || ''),
-      url: String(a.url || ''),
-      coverImage: String(a.cover_image || a.social_image || ''),
-      publishedAt: String(a.published_at || '').slice(0, 10),
-      description: String(a.description || ''),
-      tags: Array.isArray(a.tag_list) ? (a.tag_list as string[]) : [],
-      readingTimeMinutes: Number(a.reading_time_minutes || 1),
-      order: i + 1,
-      published: true,
-    }));
+    if (!res.ok) throw new Error(`dev.to ${res.status}`);
+    const data = (await res.json()) as Record<string, unknown>[];
+    if (!Array.isArray(data) || data.length === 0) throw new Error('empty dev.to response');
+    data.sort(
+      (a, b) => new Date(String(b.published_at || 0)).getTime() - new Date(String(a.published_at || 0)).getTime(),
+    );
+    return data.map((a, i) => {
+      const title = String(a.title || '');
+      let description = String(a.description || '').trim();
+      // dev.to often repeats the title at the start of the description.
+      if (title && description.startsWith(title)) description = description.slice(title.length).trim();
+      return {
+        title,
+        url: String(a.url || ''),
+        coverImage: String(a.cover_image || a.social_image || ''),
+        publishedAt: String(a.published_at || '').slice(0, 10),
+        description,
+        tags: Array.isArray(a.tag_list) ? (a.tag_list as string[]) : [],
+        readingTimeMinutes: Number(a.reading_time_minutes || 1),
+        order: i + 1,
+        published: true,
+      };
+    });
   } catch {
-    return seedContent.articles;
+    return own;
   }
 }

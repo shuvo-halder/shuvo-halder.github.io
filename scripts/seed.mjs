@@ -75,7 +75,7 @@ const models = {
   }, base)),
   Service: mongoose.model('Service', new mongoose.Schema({
     title: String, slug: String, description: String, tech: [String],
-    tiers: [tierSchema], imageUrl: String, fiverrUrl: String, order: Number, published: Boolean,
+    tiers: [tierSchema], imageUrl: String, fiverrUrl: String, bannerCommand: String, order: Number, published: Boolean,
   }, base)),
   Education: mongoose.model('Education', new mongoose.Schema({
     degree: String, school: String, period: String, detail: String, order: Number, published: Boolean,

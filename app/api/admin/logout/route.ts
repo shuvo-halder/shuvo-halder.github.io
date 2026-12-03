@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { clearAdminCookie } from '../../../../lib/auth';
+import { endSession } from '../../../../lib/auth';
 
 export async function POST() {
-  clearAdminCookie();
+  endSession();
   return NextResponse.json({ ok: true });
 }

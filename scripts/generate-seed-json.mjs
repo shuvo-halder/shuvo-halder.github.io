@@ -4,7 +4,7 @@
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, '.seed-build');
@@ -14,7 +14,7 @@ execSync(
   { cwd: root, stdio: 'inherit' }
 );
 
-const { seedContent } = await import(path.join(outDir, 'seed-data.js'));
+const { seedContent } = await import(pathToFileURL(path.join(outDir, 'seed-data.js')).href);
 fs.writeFileSync(
   path.join(root, 'scripts', 'seed-data.json'),
   JSON.stringify(seedContent, null, 2) + '\n'

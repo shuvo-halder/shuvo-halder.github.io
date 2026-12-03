@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getContent } from '../../../lib/content';
 
-// Public read-only API: the whole published site content as JSON.
+export const revalidate = 60;
+
+// Public read-only API: the published site content as JSON.
 export async function GET() {
   const content = await getContent();
-  return NextResponse.json(content, {
-    headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
-  });
+  const visible = Object.fromEntries(
+    Object.entries(content).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? value.filter((x: { published?: boolean }) => x.published !== false) : value,
+    ]),
+  );
+  return NextResponse.json(visible);
 }

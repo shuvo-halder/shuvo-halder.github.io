@@ -3,18 +3,18 @@
 // main's .hero-visual / .avatar-frame structure verbatim.
 'use client';
 
-export default function HeroPhoto({ imageUrl, webpUrl }: { imageUrl: string; webpUrl: string }) {
+export default function HeroPhoto({ imageUrl, webpUrl, alt }: { imageUrl: string; webpUrl: string | null; alt: string }) {
   return (
     <div className="hero-visual reveal-item delay-1">
       <div className="avatar-frame">
         <div className="avatar-backdrop" aria-hidden="true" />
         <div className="avatar-img-container">
           <picture className="avatar-picture">
-            <source srcSet={webpUrl} type="image/webp" />
+            {webpUrl && <source srcSet={webpUrl} type="image/webp" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageUrl}
-              alt="Shuvo Halder - System & Cloud Infrastructure Engineer"
+              alt={alt}
               width={531}
               height={652}
               fetchPriority="high"

@@ -1,47 +1,39 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getContent } from '../../lib/content';
-import { SITE_URL } from '../../lib/seed-data';
+import { seedContent, SITE_URL } from '../../lib/seed-data';
 import type { ServiceItem } from '../../lib/types';
 
 export const revalidate = 60;
 
-const OG_IMAGE = 'https://shuvo-halder.github.io/assets/images/og-image.png';
-
-function lowestPrice(services: ServiceItem[]): number {
-  return Math.min(...services.flatMap((s) => s.tiers.map((t) => t.price)));
+function lowestPrice(services: ServiceItem[]): number | null {
+  const prices = services.flatMap((s) => s.tiers.map((t) => t.price));
+  return prices.length ? Math.min(...prices) : null;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getContent();
-  const from = lowestPrice(content.services.filter((s) => s.published));
-  const title = `DevOps & Cloud Services | Shuvo Halder - Hire from $${from}`;
-  const description = `Fixed-price DevOps & cloud services from $${from}: Linux server hardening, Docker & Kubernetes, Proxmox/OpenStack private cloud, NGINX & SSL, CI/CD, monitoring, networking & business email servers.`;
+  const { site, services } = await getContent();
+  const from = lowestPrice(services.filter((s) => s.published !== false));
+  const title = from === null ? site.seoServicesTitle : `${site.seoServicesTitle} - Hire from $${from}`;
+  const description = site.seoServicesDescription;
+  const images = site.seoImage ? [site.seoImage] : undefined;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `${SITE_URL}/services` },
-    openGraph: {
-      title,
-      description,
-      url: `${SITE_URL}/services`,
-      type: 'website',
-      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Shuvo Halder Portfolio' }],
-    },
-    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE] },
+    openGraph: { title, description, url: `${SITE_URL}/services`, type: 'website', images },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
-// Services without a Fiverr image get a small terminal "screenshot" instead,
-// so every card in the grid has the same shape.
-const ART_COMMAND: Record<string, string> = {
-  'linux-server-setup-hardening': 'ufw enable',
-  'proxmox-vmware-openstack-cloud': 'pvecm status',
-  'nginx-ssl-certbot-migration': 'certbot --nginx',
-  'cicd-pipeline-github-actions': 'git push origin main',
-  'monitoring-prometheus-grafana': 'systemctl start prometheus',
-  'network-mikrotik-bgp-ospf-vlan': '/routing bgp print',
-};
+// Services saved before the banner field existed use the built-in text.
+function bannerFor(service: ServiceItem): string {
+  return (
+    service.bannerCommand ||
+    seedContent.services.find((s) => s.slug === service.slug)?.bannerCommand ||
+    'ls /services'
+  );
+}
 
 function ServiceCard({
   service,
@@ -66,7 +58,7 @@ function ServiceCard({
       ) : (
         <div className="service-art" aria-hidden="true">
           <span>
-            <b>$</b> {ART_COMMAND[service.slug] || 'ls /services'}
+            <b>$</b> {bannerFor(service)}
           </span>
         </div>
       )}
@@ -84,8 +76,8 @@ function ServiceCard({
         ))}
       </ul>
       <dl className="price-tiers">
-        {service.tiers.map((tier) => (
-          <div key={tier.name}>
+        {service.tiers.map((tier, i) => (
+          <div key={i}>
             <dt>{tier.name}</dt>
             <dd className="price">${tier.price}</dd>
             <dd>
@@ -104,9 +96,11 @@ function ServiceCard({
         <Link href={`/services/${service.slug}`} className="project-link-cta">
           Details <span aria-hidden="true">&rarr;</span>
         </Link>
-        <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="project-link-cta">
-          WhatsApp <span aria-hidden="true">&rarr;</span>
-        </a>
+        {profile.whatsapp && (
+          <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="project-link-cta">
+            WhatsApp <span aria-hidden="true">&rarr;</span>
+          </a>
+        )}
         {service.fiverrUrl && (
           <a href={service.fiverrUrl} target="_blank" rel="noopener noreferrer" className="project-link-cta">
             Fiverr <span aria-hidden="true">&rarr;</span>
@@ -120,8 +114,9 @@ function ServiceCard({
 export default async function ServicesPage() {
   const content = await getContent();
   const p = content.profile;
-  const services = content.services.filter((s) => s.published);
-  const faqs = content.faqs.filter((f) => f.published);
+  const { site } = content;
+  const services = content.services.filter((s) => s.published !== false);
+  const faqs = content.faqs.filter((f) => f.published !== false);
   const minPrice = lowestPrice(services);
 
   const serviceLd = {
@@ -138,7 +133,7 @@ export default async function ServicesPage() {
       itemListElement: services.map((s) => ({
         '@type': 'Offer',
         itemOffered: { '@type': 'Service', name: s.title },
-        price: Math.min(...s.tiers.map((t) => t.price)),
+        price: lowestPrice([s]) ?? undefined,
         priceCurrency: 'USD',
         url: `${SITE_URL}/services/${s.slug}`,
       })),
@@ -171,35 +166,27 @@ export default async function ServicesPage() {
       <section id="services" className="section" aria-labelledby="services-heading">
         <div className="container">
           <header className="section-header reveal-item">
-            <span className="section-tag">// services</span>
+            <span className="section-tag">{site.servicesTag}</span>
             <h1 id="services-heading" className="section-title">
-              Services
+              {site.servicesTitle}
             </h1>
+            {site.servicesIntro && <p className="section-subtitle">{site.servicesIntro}</p>}
             <p className="section-subtitle">
-              DevOps and cloud infrastructure services for startups and small businesses: pick a
-              service, pick a package, and get production-grade infrastructure work - fixed scope,
-              fixed price, no surprises.
-            </p>
-            <p className="section-subtitle">
-              Every gig is delivered by a{' '}
-              <Link href="/#about">RHCSA and CCNA certified engineer</Link> with 3+ years of
-              hands-on production experience - see <Link href="/#projects">past projects</Link>{' '}
-              and <Link href="/#experience">work experience</Link> before you order. Prices start
-              from ${minPrice}.
+              {site.servicesTrust} See <Link href="/#projects">past projects</Link> and{' '}
+              <Link href="/#experience">work experience</Link> before you order.
+              {minPrice !== null && ` Prices start from $${minPrice}.`}
             </p>
           </header>
 
+          {site.servicesSteps.length > 0 && (
           <ol className="steps" aria-label="How it works">
-            <li>
-              <strong>Choose a gig</strong> and a package from the list.
-            </li>
-            <li>
-              <strong>Send your requirements</strong> by email or WhatsApp.
-            </li>
-            <li>
-              <strong>Get a confirmed price and date</strong> before any work starts.
-            </li>
+            {site.servicesSteps.map((step, i) => (
+              <li key={i}>
+                <strong>{step.title}</strong> {step.text}
+              </li>
+            ))}
           </ol>
+          )}
 
           <div className="services-grid">
             {services.map((service) => (
@@ -209,15 +196,16 @@ export default async function ServicesPage() {
         </div>
       </section>
 
+      {faqs.length > 0 && (
       <section id="faq" className="section" aria-labelledby="faq-heading">
         <div className="container">
           <header className="section-header reveal-item">
             <span className="section-tag">// faq</span>
             <h2 id="faq-heading" className="section-title">
-              Frequently Asked Questions
+              {site.faqTitle}
             </h2>
             <p className="section-subtitle">
-              Answers before you order - anything else, just ask on Email or WhatsApp.
+              {site.faqSubtitle}
             </p>
           </header>
           <div className="faq-list">
@@ -230,17 +218,17 @@ export default async function ServicesPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section id="order" className="section" aria-labelledby="order-heading">
         <div className="container">
           <div className="contact-wrapper reveal-item">
             <div className="contact-prompt">// custom project?</div>
             <h2 id="order-heading" className="contact-heading">
-              Need Something Custom?
+              {site.orderTitle}
             </h2>
             <p className="contact-text">
-              Not on the list? Tell me what your infrastructure needs - a full private cloud, a
-              migration, or ongoing server management - and I will scope it for you.
+              {site.orderText}
             </p>
             <div className="contact-actions">
               <a
@@ -252,15 +240,16 @@ export default async function ServicesPage() {
                 <span className="cmd-name">mail</span>
                 <span className="cmd-arg">{p.email}</span>
               </a>
+              {p.whatsapp && (
               <a
                 href={p.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
-                aria-label="WhatsApp Shuvo Halder"
               >
-                WhatsApp +880 1710-634144
+                WhatsApp {p.phone}
               </a>
+              )}
             </div>
           </div>
         </div>

@@ -85,6 +85,7 @@ const serviceSchema = new Schema(
     tiers: { type: [tierSchema], default: [] },
     imageUrl: String,
     fiverrUrl: String,
+    bannerCommand: String,
     order: { type: Number, default: 0 },
     published: { type: Boolean, default: true },
   },
@@ -120,6 +121,7 @@ const articleSchema = new Schema(
     url: String,
     coverImage: String,
     publishedAt: String,
+    readingTimeMinutes: Number,
     description: String,
     tags: { type: [String], default: [] },
     order: { type: Number, default: 0 },
@@ -153,9 +155,32 @@ const adminSchema = new Schema(
   {
     email: { type: String, unique: true, required: true },
     passwordHash: { type: String, required: true },
+    /** Sessions signed before this moment are no longer valid. */
+    sessionsValidFrom: Date,
   },
   baseOpts
 );
+
+// Site settings: keys are allow-listed in lib/admin-config.ts.
+const settingSchema = new Schema({}, { ...baseOpts, strict: false });
+
+// Uploaded photos and PDFs. Vercel has no writable disk, so they live in MongoDB.
+const mediaSchema = new Schema(
+  {
+    filename: { type: String, required: true },
+    mime: { type: String, required: true },
+    size: { type: Number, required: true },
+    data: { type: Buffer, required: true },
+  },
+  baseOpts
+);
+
+// Login and contact form tries per visitor; rows delete themselves.
+const rateLimitSchema = new Schema({
+  key: { type: String, unique: true, required: true },
+  count: { type: Number, default: 0 },
+  expiresAt: { type: Date, required: true, expires: 0 },
+});
 
 function defineModel(name: string, schema: Schema): Model<any> {
   return (mongoose.models[name] as Model<any>) || mongoose.model(name, schema);
@@ -172,9 +197,13 @@ export const ArticleModel = defineModel('Article', articleSchema);
 export const FaqModel = defineModel('Faq', faqSchema);
 export const MessageModel = defineModel('Message', messageSchema);
 export const AdminModel = defineModel('Admin', adminSchema);
+export const SettingModel = defineModel('Setting', settingSchema);
+export const MediaModel = defineModel('Media', mediaSchema);
+export const RateLimitModel = defineModel('RateLimit', rateLimitSchema);
 
 // Registry used by the generic admin API routes.
 export const COLLECTIONS: Record<string, Model<any>> = {
+  site: SettingModel as Model<any>,
   profile: ProfileModel as Model<any>,
   skills: SkillModel as Model<any>,
   experience: ExperienceModel as Model<any>,

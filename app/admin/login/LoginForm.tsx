@@ -1,67 +1,65 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { api } from '../../../components/admin/api';
 
-export default function LoginForm() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const next = params.get('next') || '/admin';
+export default function LoginForm({ next }: { next: string }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
-    const form = new FormData(e.currentTarget);
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error || 'Login failed.');
+    try {
+      await api('/api/admin/login', 'POST', { email: form.get('email'), password: form.get('password') });
+      // Full load, so nothing cached from before the login is shown.
+      window.location.assign(next);
+    } catch (err) {
+      setError((err as Error).message);
       setBusy(false);
-      return;
     }
-    router.push(next);
-    router.refresh();
   }
 
   return (
-    <div className="login-card">
-      <p className="section-tag">// admin</p>
-      <h1 className="section-title">Admin Login</h1>
-      <p className="section-subtitle">
-        Sign in with the admin account created by <code>npm run seed</code> (ADMIN_EMAIL /
-        ADMIN_PASSWORD).
-      </p>
-      <form onSubmit={onSubmit} style={{ marginTop: '1.25rem' }}>
-        <div className="form-field" style={{ marginBottom: '1rem' }}>
+    <main className="adm-login">
+      <form onSubmit={onSubmit} className="adm-panel">
+        <p className="adm-brand">shuvo@infra:~$ admin</p>
+        <h1>Sign in</h1>
+        <div className="adm-field">
           <label htmlFor="login-email">Email</label>
-          <input id="login-email" name="email" type="email" required autoComplete="username" />
+          <input id="login-email" name="email" type="email" required autoComplete="username" autoFocus />
         </div>
-        <div className="form-field" style={{ marginBottom: '1rem' }}>
+        <div className="adm-field">
           <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-          />
+          <div className="adm-inline">
+            <input
+              id="login-password"
+              name="password"
+              type={show ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+            />
+            <button type="button" className="adm-btn" onClick={() => setShow(!show)}>
+              {show ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </div>
         {error && (
-          <p className="form-error" role="alert">
+          <p className="adm-alert is-error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-primary" disabled={busy} style={{ marginTop: '0.5rem' }}>
-          {busy ? 'Signing in…' : 'Sign in →'}
+        <button type="submit" className="adm-btn is-primary is-wide" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <p className="adm-muted">
+          <Link href="/">Back to the website</Link>
+        </p>
       </form>
-    </div>
+    </main>
   );
 }

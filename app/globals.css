@@ -283,29 +283,9 @@ img { max-width: 100%; display: block; }
 .footer-link { color: var(--text-secondary); }
 .footer-sep { color: var(--text-muted); margin: 0 0.5rem; }
 
-/* ---------- Admin ---------- */
-.admin-layout { display: flex; min-height: 100vh; }
-.admin-sidebar { width: 240px; flex-shrink: 0; background: var(--bg-secondary); border-right: 1px solid var(--border-color); padding: 1.25rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-.admin-sidebar h2 { font-size: 1rem; font-family: var(--font-mono); margin-bottom: 1rem; }
-.admin-sidebar h2 a { color: var(--text-primary); }
-.admin-nav { display: flex; flex-direction: column; gap: 0.15rem; }
-.admin-nav a { color: var(--text-secondary); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.95rem; }
-.admin-nav a:hover, .admin-nav a.active { background: var(--accent-subtle); color: var(--text-primary); text-decoration: none; }
-.admin-main { flex: 1; padding: 1.5rem; min-width: 0; }
-.admin-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
-.admin-stat { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; }
-.admin-stat b { font-size: 1.6rem; display: block; }
-.admin-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
-.admin-table th, .admin-table td { text-align: left; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; vertical-align: top; }
-.admin-table th { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
-.admin-table tr:last-child td { border-bottom: 0; }
-.login-card { max-width: 420px; margin: 4rem auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; }
-.badge-unread { background: var(--accent); color: #fff; font-size: 0.75rem; border-radius: 9999px; padding: 0.1rem 0.5rem; }
-
 /* ---------- Responsive ---------- */
 @media (max-width: 991px) {
   .projects-grid, .articles-grid { grid-template-columns: repeat(2, 1fr); }
-  .admin-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 899px) {
   .hero-section { padding: 2.25rem 0 calc(var(--section-space) / 2); }
@@ -348,10 +328,6 @@ img { max-width: 100%; display: block; }
   .nav-dropdown-item { font-size: 0.95rem; }
   .projects-grid, .articles-grid, .skills-grid, .cert-grid, .edu-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
-  .admin-layout { flex-direction: column; }
-  .admin-sidebar { width: 100%; height: auto; position: static; }
-  .admin-nav { flex-direction: row; flex-wrap: wrap; }
-  .admin-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
   .projects-grid, .articles-grid { grid-template-columns: 1fr; gap: 14px; }

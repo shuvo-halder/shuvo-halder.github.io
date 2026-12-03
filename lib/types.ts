@@ -1,3 +1,5 @@
+import type { SiteSettings } from './site-settings';
+
 // Shared TypeScript types for portfolio content.
 // These mirror the Mongoose models in lib/models.ts and the seed data in
 // lib/seed-data.ts. Public pages render from the database and fall back to
@@ -69,6 +71,8 @@ export interface ServiceItem {
   tiers: ServiceTier[];
   imageUrl: string;
   fiverrUrl: string;
+  /** Terminal banner text when there is no image. */
+  bannerCommand?: string;
   order: number;
   published: boolean;
 }
@@ -120,6 +124,7 @@ export interface MessageItem {
 }
 
 export interface SiteContent {
+  site: SiteSettings;
   profile: Profile;
   skills: SkillGroup[];
   experience: ExperienceItem[];

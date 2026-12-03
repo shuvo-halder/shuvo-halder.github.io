@@ -1,4 +1,148 @@
 {
+  "site": {
+    "about_show": true,
+    "about_tag": "// 01. background",
+    "about_title": "About Me",
+    "about_subtitle": "",
+    "skills_show": true,
+    "skills_tag": "// 02. capabilities",
+    "skills_title": "Technical Skills",
+    "skills_subtitle": "Core competencies across cloud architecture, systems engineering, automation, and enterprise networking.",
+    "experience_show": true,
+    "experience_tag": "// 03. journey",
+    "experience_title": "Work Experience",
+    "experience_subtitle": "Hands-on engineering roles across infrastructure, private cloud deployment, and system engineering.",
+    "projects_show": true,
+    "projects_tag": "// 04. work",
+    "projects_title": "Featured Projects",
+    "projects_subtitle": "Real-world systems, cloud infrastructure deployments, and automation tooling.",
+    "articles_show": true,
+    "articles_tag": "// 05. writing",
+    "articles_title": "Latest Articles",
+    "articles_subtitle": "Technical write-ups, cloud architecture breakdowns, and automation guides published on dev.to.",
+    "certifications_show": true,
+    "certifications_tag": "// 06. credentials",
+    "certifications_title": "Certifications",
+    "certifications_subtitle": "Formal professional certifications and technical specializations.",
+    "education_show": true,
+    "education_tag": "// 07. academics",
+    "education_title": "Education",
+    "education_subtitle": "Academic foundations in Computer Science and Engineering.",
+    "contact_show": true,
+    "contact_tag": "// 08. let's connect",
+    "contact_title": "Get In Touch",
+    "contact_subtitle": "Whether you are exploring private cloud deployments, OpenStack virtualization, Kubernetes orchestration, or system engineering collaborations, feel free to reach out.",
+    "brandUser": "shuvo",
+    "brandHost": "@infra",
+    "brandPath": ":~$",
+    "footerText": "",
+    "showAdminLink": true,
+    "hireLabel": "Hire Me",
+    "projectsLabel": "View Projects",
+    "contactLabel": "Contact Me",
+    "resumeLabel": "Download Resume",
+    "terminalShow": true,
+    "terminalTitle": "shuvo@infra: ~",
+    "terminalCommand": "./infra-summary",
+    "terminalRows": [
+      {
+        "key": "OpenStack",
+        "value": "3-node cluster"
+      },
+      {
+        "key": "Proxmox VE",
+        "value": "3-node cluster"
+      },
+      {
+        "key": "Ceph",
+        "value": "50 TB storage"
+      },
+      {
+        "key": "Workloads",
+        "value": "150+ VMs"
+      },
+      {
+        "key": "Uptime",
+        "value": "99.2%"
+      }
+    ],
+    "degreeHighlight": "B.Sc in CSE, Dhaka International University (completed May 2026)",
+    "quickFacts": [
+      {
+        "label": "Experience",
+        "value": "In IT since 2022"
+      },
+      {
+        "label": "Virtualization",
+        "value": "OpenStack • Proxmox • ESXi"
+      },
+      {
+        "label": "Storage & Orchestration",
+        "value": "50 TB Ceph + k3s"
+      },
+      {
+        "label": "Scale & Uptime",
+        "value": "150+ VMs, 99.2% uptime"
+      },
+      {
+        "label": "Certifications",
+        "value": "RHCSA • CCNA"
+      },
+      {
+        "label": "Location",
+        "value": "Based in Dhaka, Bangladesh · Open to remote work worldwide"
+      }
+    ],
+    "openProjectsTitle": "Open Source & Automation",
+    "openProjectsText": "Public automation tooling, VPS management platforms, and operational scripts.",
+    "privateProjectsTitle": "Production & Private Systems",
+    "privateProjectsText": "Enterprise infrastructure, campus networks, and business platforms built in production environments.",
+    "projectsNotice": "Some projects are not public due to confidentiality. Demos available on request.",
+    "articlesSource": "devto",
+    "devtoUsername": "shuvo_h",
+    "articlesCount": 4,
+    "languages": [
+      "Bengali (Native)",
+      "English (Professional Working Proficiency)"
+    ],
+    "interests": [
+      "Cybersecurity Research",
+      "Open Source Contribution",
+      "Private Cloud Architecture"
+    ],
+    "contactLocation": "Based in Dhaka, Bangladesh · Open to remote work worldwide",
+    "contactFormShow": true,
+    "servicesTag": "// services",
+    "servicesTitle": "Services",
+    "servicesIntro": "DevOps and cloud infrastructure services for startups and small businesses: pick a service, pick a package, and get production-grade infrastructure work - fixed scope, fixed price, no surprises.",
+    "servicesTrust": "Every gig is delivered by a RHCSA and CCNA certified engineer with 3+ years of hands-on production experience.",
+    "servicesSteps": [
+      {
+        "title": "Choose a gig",
+        "text": "and a package from the list."
+      },
+      {
+        "title": "Send your requirements",
+        "text": "by email or WhatsApp."
+      },
+      {
+        "title": "Get a confirmed price and date",
+        "text": "before any work starts."
+      }
+    ],
+    "faqTitle": "Frequently Asked Questions",
+    "faqSubtitle": "Answers before you order - anything else, just ask on Email or WhatsApp.",
+    "orderTitle": "Need Something Custom?",
+    "orderText": "Not on the list? Tell me what your infrastructure needs - a full private cloud, a migration, or ongoing server management - and I will scope it for you.",
+    "seoTitle": "Shuvo Halder | System & Cloud Infrastructure Engineer",
+    "seoDescription": "System & Cloud Infrastructure Engineer in Dhaka, Bangladesh specializing in OpenStack, Proxmox, VMware ESXi, Ceph storage, Kubernetes, Linux, and networking.",
+    "seoImage": "https://shuvo-halder.github.io/assets/images/og-image.png",
+    "seoServicesTitle": "DevOps & Cloud Services | Shuvo Halder",
+    "seoServicesDescription": "Fixed-price DevOps & cloud services: Linux server hardening, Docker & Kubernetes, Proxmox/OpenStack private cloud, NGINX & SSL, CI/CD, monitoring, networking & business email servers.",
+    "googleVerification": "K8mo0_NpGWgWPjdvIsjIHftorGojaTw3g4eWcybtNnE",
+    "employer": "Plexus Cloud",
+    "school": "Dhaka International University"
+  },
   "profile": {
     "name": "Shuvo Halder",
     "role": "System & Cloud Infrastructure Engineer",
@@ -321,6 +465,7 @@
     {
       "title": "Linux Server Setup & Hardening",
       "slug": "linux-server-setup-hardening",
+      "bannerCommand": "ufw enable",
       "description": "Production-ready Linux server setup and hardening on Ubuntu, Debian or RHEL: SSH, firewall, fail2ban, updates, backups.",
       "tech": [
         "Ubuntu",
@@ -394,6 +539,7 @@
     {
       "title": "Proxmox / VMware / OpenStack Cloud Setup",
       "slug": "proxmox-vmware-openstack-cloud",
+      "bannerCommand": "pvecm status",
       "description": "Private cloud setup on your own hardware: Proxmox, VMware or OpenStack virtualization, Ceph storage and networking, ready for production workloads.",
       "tech": [
         "Proxmox VE",
@@ -429,6 +575,7 @@
     {
       "title": "NGINX, SSL / Certbot & Website Migration",
       "slug": "nginx-ssl-certbot-migration",
+      "bannerCommand": "certbot --nginx",
       "description": "NGINX reverse proxy and load balancer setup, auto-renewing Let's Encrypt SSL with Certbot, and zero-downtime website migration.",
       "tech": [
         "NGINX",
@@ -464,6 +611,7 @@
     {
       "title": "CI/CD Pipeline (GitHub Actions)",
       "slug": "cicd-pipeline-github-actions",
+      "bannerCommand": "git push origin main",
       "description": "Push-to-deploy pipelines with tests, builds and automated deploys — no more manual SSH-and-pray releases.",
       "tech": [
         "GitHub Actions",
@@ -499,6 +647,7 @@
     {
       "title": "Monitoring Setup (Prometheus + Grafana)",
       "slug": "monitoring-prometheus-grafana",
+      "bannerCommand": "systemctl start prometheus",
       "description": "Server monitoring setup with Prometheus, Grafana and Alertmanager — metrics, alerts and dashboards so you know a server is dying before your users do.",
       "tech": [
         "Prometheus",
@@ -534,6 +683,7 @@
     {
       "title": "Network Setup — MikroTik, BGP / OSPF, VLAN",
       "slug": "network-mikrotik-bgp-ospf-vlan",
+      "bannerCommand": "/routing bgp print",
       "description": "Office and data-center network setup: MikroTik routers, BGP/OSPF routing, VLAN segmentation, VPN and firewall rules that make sense.",
       "tech": [
         "MikroTik",

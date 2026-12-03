@@ -8,6 +8,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getContent, getArticles } from '../lib/content';
 import { SITE_URL } from '../lib/seed-data';
+import { section, type SectionId } from '../lib/site-settings';
 import ContactForm from '../components/ContactForm';
 import RoleTyper from '../components/RoleTyper';
 import HeroTerminal from '../components/HeroTerminal';
@@ -17,25 +18,7 @@ import PrivateProjects from '../components/PrivateProjects';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'Shuvo Halder | System & Cloud Infrastructure Engineer',
-  description:
-    'System & Cloud Infrastructure Engineer in Dhaka, Bangladesh specializing in OpenStack, Proxmox, VMware ESXi, Ceph storage, Kubernetes, Linux, and networking.',
-  alternates: { canonical: SITE_URL },
-};
-
-// Quick facts are static copy from index.html (validated values from the CV).
-const QUICK_FACTS = [
-  { label: 'Experience', value: 'In IT since 2022' },
-  { label: 'Virtualization', value: 'OpenStack • Proxmox • ESXi' },
-  { label: 'Storage & Orchestration', value: '50 TB Ceph + k3s' },
-  { label: 'Scale & Uptime', value: '150+ VMs, 99.2% uptime' },
-  { label: 'Certifications', value: 'RHCSA • CCNA' },
-  { label: 'Location', value: 'Based in Dhaka, Bangladesh · Open to remote work worldwide' },
-];
-
-const LANGUAGES = ['Bengali (Native)', 'English (Professional Working Proficiency)'];
-const INTERESTS = ['Cybersecurity Research', 'Open Source Contribution', 'Private Cloud Architecture'];
+export const metadata: Metadata = { alternates: { canonical: SITE_URL } };
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -48,10 +31,29 @@ function truncate140(text: string): string {
   return t.length > 140 ? `${t.substring(0, 137).trim()}...` : t;
 }
 
+function SectionHead({ id, sec }: { id: SectionId; sec: ReturnType<typeof section> }) {
+  return (
+    <header className="section-header reveal-item">
+      {sec.tag && <span className="section-tag">{sec.tag}</span>}
+      <h2 id={`${id}-heading`} className="section-title">
+        {sec.title}
+      </h2>
+      {sec.subtitle && <p className="section-subtitle">{sec.subtitle}</p>}
+    </header>
+  );
+}
+
+const visible = <T extends { published?: boolean }>(items: T[]): T[] => items.filter((x) => x.published !== false);
+
 export default async function HomePage() {
   const content = await getContent();
   const articles = await getArticles();
   const p = content.profile;
+  const { site } = content;
+  const sec = (id: SectionId) => section(site, id);
+  const experience = visible(content.experience);
+  const certifications = visible(content.certifications);
+  const education = visible(content.education);
 
   const openProjects = content.projects
     .filter((x) => x.category === 'Open Source & Automation' && x.published !== false)
@@ -62,11 +64,12 @@ export default async function HomePage() {
   const gridSkills = content.skills
     .filter((g) => g.title !== 'Programming & Web' && g.published !== false)
     .sort((a, b) => a.order - b.order);
-  const secondarySkills = content.skills.find((g) => g.title === 'Programming & Web');
+  const secondarySkills = visible(content.skills).find((g) => g.title === 'Programming & Web');
 
-  const resumeUrl = p.resumeUrl || 'https://shuvo-halder.github.io/assets/resume.pdf';
+  const resumeUrl = p.resumeUrl;
   const imageUrl = p.imageUrl || 'https://shuvo-halder.github.io/assets/images/shuvo-halder.png';
-  const webpUrl = imageUrl.replace(/\.png$/, '.webp');
+  // Only the original photo has a .webp twin next to it.
+  const webpUrl = imageUrl.startsWith('https://shuvo-halder.github.io/') ? imageUrl.replace(/\.png$/, '.webp') : null;
 
   return (
     <>
@@ -90,12 +93,15 @@ export default async function HomePage() {
 
             <p className="hero-statement">{p.tagline}</p>
 
-            <HeroTerminal />
+            {site.terminalShow && <HeroTerminal site={site} />}
 
             <div className="hero-cta-group">
+              {site.hireLabel && (
               <Link href="/services" className="btn btn-primary">
-                Hire Me <span aria-hidden="true">&rarr;</span>
+                {site.hireLabel} <span aria-hidden="true">&rarr;</span>
               </Link>
+              )}
+              {site.projectsLabel && (
               <a href="#projects" className="btn btn-secondary">
                 <svg
                   className="btn-icon"
@@ -111,8 +117,10 @@ export default async function HomePage() {
                     d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
                   />
                 </svg>
-                View Projects
+                {site.projectsLabel}
               </a>
+              )}
+              {site.contactLabel && (
               <a href="#contact" className="btn btn-secondary">
                 <svg
                   className="btn-icon"
@@ -128,8 +136,10 @@ export default async function HomePage() {
                     d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                   />
                 </svg>
-                Contact Me
+                {site.contactLabel}
               </a>
+              )}
+              {site.resumeLabel && resumeUrl && (
               <a
                 href={resumeUrl}
                 className="btn btn-secondary"
@@ -150,29 +160,27 @@ export default async function HomePage() {
                     d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                   />
                 </svg>
-                Download Resume
+                {site.resumeLabel}
               </a>
+              )}
             </div>
           </div>
 
-          <HeroPhoto imageUrl={imageUrl} webpUrl={webpUrl} />
+          <HeroPhoto imageUrl={imageUrl} webpUrl={webpUrl} alt={`${p.name} - ${p.role}`} />
         </div>
       </section>
 
       {/* About */}
+      {sec('about').show && (
       <section id="about" className="section" aria-labelledby="about-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 01. background</span>
-            <h2 id="about-heading" className="section-title">
-              About Me
-            </h2>
-          </header>
+          <SectionHead id="about" sec={sec('about')} />
 
           <div className="about-grid">
             <div className="about-summary reveal-item delay-1">
               <p>{p.bio}</p>
-              <p>{p.bio2}</p>
+              {p.bio2 && <p>{p.bio2}</p>}
+              {site.degreeHighlight && (
               <div className="about-degree-highlight">
                 <svg
                   fill="none"
@@ -184,13 +192,14 @@ export default async function HomePage() {
                   <path d="M12 14l9-5-9-5-9 5 9 5z" />
                   <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                 </svg>
-                <span>B.Sc in CSE, Dhaka International University (completed May 2026)</span>
+                <span>{site.degreeHighlight}</span>
               </div>
+              )}
             </div>
 
             <div className="quick-facts-grid reveal-item delay-2">
-              {QUICK_FACTS.map((fact) => (
-                <div key={fact.label} className="fact-card">
+              {site.quickFacts.map((fact, i) => (
+                <div key={i} className="fact-card">
                   <div className="fact-label">{fact.label}</div>
                   <div className="fact-value">{fact.value}</div>
                 </div>
@@ -199,20 +208,13 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Skills */}
+      {sec('skills').show && gridSkills.length + (secondarySkills ? 1 : 0) > 0 && (
       <section id="skills" className="section" aria-labelledby="skills-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 02. capabilities</span>
-            <h2 id="skills-heading" className="section-title">
-              Technical Skills
-            </h2>
-            <p className="section-subtitle">
-              Core competencies across cloud architecture, systems engineering, automation, and
-              enterprise networking.
-            </p>
-          </header>
+          <SectionHead id="skills" sec={sec('skills')} />
 
           <div className="skills-grid">
             {gridSkills.map((group, i) => {
@@ -256,20 +258,13 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+      )}
 
       {/* Experience */}
+      {sec('experience').show && experience.length > 0 && (
       <section id="experience" className="section" aria-labelledby="experience-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 03. journey</span>
-            <h2 id="experience-heading" className="section-title">
-              Work Experience
-            </h2>
-            <p className="section-subtitle">
-              Hands-on engineering roles across infrastructure, private cloud deployment, and
-              system engineering.
-            </p>
-          </header>
+          <SectionHead id="experience" sec={sec('experience')} />
 
           <div className="git-log-bar reveal-item">
             <span className="term-prompt-sym">$</span> <span className="term-cmd">git</span>{' '}
@@ -279,10 +274,7 @@ export default async function HomePage() {
 
           <div className="timeline">
             <div className="timeline-progress-line" aria-hidden="true" />
-            {content.experience
-              .filter((x) => x.published !== false)
-              .sort((a, b) => a.order - b.order)
-              .map((job, i) => (
+            {experience.map((job, i) => (
                 <div
                   key={job.role + job.company}
                   className={`timeline-item reveal-item${i > 0 ? ` delay-${i}` : ''}`}
@@ -313,29 +305,25 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Projects */}
+      {sec('projects').show && openProjects.length + privateProjects.length > 0 && (
       <section id="projects" className="section" aria-labelledby="projects-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 04. work</span>
-            <h2 id="projects-heading" className="section-title">
-              Featured Projects
-            </h2>
-            <p className="section-subtitle">
-              Real-world systems, cloud infrastructure deployments, and automation tooling.
-            </p>
-          </header>
+          <SectionHead id="projects" sec={sec('projects')} />
 
+          {openProjects.length > 0 && (
+            <>
           <div className="projects-group-header reveal-item">
             <div className="group-cli-label">
               <span className="term-prompt-sym">$</span> <span className="term-cmd">git</span>{' '}
               <span className="term-subcmd">status</span>{' '}
               <span className="term-flag">--public</span>
             </div>
-            <h3 className="projects-group-title">Open Source &amp; Automation</h3>
+            <h3 className="projects-group-title">{site.openProjectsTitle}</h3>
             <p className="projects-group-desc">
-              Public automation tooling, VPS management platforms, and operational scripts.
+              {site.openProjectsText}
             </p>
           </div>
 
@@ -348,10 +336,13 @@ export default async function HomePage() {
               />
             ))}
           </div>
+            </>
+          )}
 
+          {p.github && (
           <div className="projects-all-cta reveal-item">
             <a
-              href="https://github.com/shuvo-halder?tab=repositories"
+              href={`${p.github}?tab=repositories`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary"
@@ -360,52 +351,49 @@ export default async function HomePage() {
               View all repositories on GitHub <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
+          )}
 
+          {privateProjects.length > 0 && (
+            <>
           <div className="projects-group-header group-b-header reveal-item">
             <div className="group-cli-label">
               <span className="term-prompt-sym">$</span> <span className="term-cmd">ls</span>{' '}
               <span className="term-path">/infra/private-systems</span>
             </div>
-            <h3 className="projects-group-title">Production &amp; Private Systems</h3>
+            <h3 className="projects-group-title">{site.privateProjectsTitle}</h3>
             <p className="projects-group-desc">
-              Enterprise infrastructure, campus networks, and business platforms built in
-              production environments.
+              {site.privateProjectsText}
             </p>
           </div>
 
           <PrivateProjects projects={privateProjects} />
+            </>
+          )}
 
+          {site.projectsNotice && (
           <div className="projects-notice reveal-item">
             <p>
-              Some projects are not public due to confidentiality. Demos available on request.
+              {site.projectsNotice}{' '}
               <a href="#contact" className="notice-link">
                 Get in touch &rarr;
               </a>
             </p>
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* Articles */}
+      {sec('articles').show && articles.length > 0 && (
       <section id="articles" className="section articles-section" aria-labelledby="articles-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag" id="articles-section-tag">
-              // 05. writing
-            </span>
-            <h2 id="articles-heading" className="section-title">
-              Latest Articles
-            </h2>
-            <p className="section-subtitle">
-              Technical write-ups, cloud architecture breakdowns, and automation guides published
-              on dev.to.
-            </p>
-          </header>
+          <SectionHead id="articles" sec={sec('articles')} />
 
           <div id="articles-grid" className="articles-grid" aria-live="polite">
-            {articles.slice(0, 4).map((article) => (
+            {articles.map((article) => (
               <article key={article.url} className="article-card reveal-item">
-                {article.coverImage.startsWith('https://') && (
+                {article.coverImage && (
                   <div className="article-cover-wrapper">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -466,9 +454,10 @@ export default async function HomePage() {
             ))}
           </div>
 
+          {p.devto && (
           <div className="articles-all-cta reveal-item">
             <a
-              href="https://dev.to/shuvo_h"
+              href={p.devto}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary articles-view-all"
@@ -477,38 +466,19 @@ export default async function HomePage() {
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
-
-          <noscript>
-            <div className="articles-noscript">
-              <p>
-                Read technical articles and infrastructure guides directly on{' '}
-                <a href="https://dev.to/shuvo_h" target="_blank" rel="noopener noreferrer">
-                  dev.to/shuvo_h &rarr;
-                </a>
-              </p>
-            </div>
-          </noscript>
+          )}
         </div>
       </section>
+      )}
 
       {/* Certifications */}
+      {sec('certifications').show && certifications.length > 0 && (
       <section id="certifications" className="section" aria-labelledby="certifications-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 06. credentials</span>
-            <h2 id="certifications-heading" className="section-title">
-              Certifications
-            </h2>
-            <p className="section-subtitle">
-              Formal professional certifications and technical specializations.
-            </p>
-          </header>
+          <SectionHead id="certifications" sec={sec('certifications')} />
 
           <div className="cert-grid">
-            {content.certifications
-              .filter((x) => x.published !== false)
-              .sort((a, b) => a.order - b.order)
-              .map((cert, i) => (
+            {certifications.map((cert, i) => (
                 <article key={cert.title} className={`cert-card reveal-item delay-${(i % 4) + 1}`}>
                   <div className="cert-header">
                     <h3 className="cert-title">{cert.title}</h3>
@@ -520,25 +490,16 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Education */}
+      {sec('education').show && education.length > 0 && (
       <section id="education" className="section" aria-labelledby="education-heading">
         <div className="container">
-          <header className="section-header reveal-item">
-            <span className="section-tag">// 07. academics</span>
-            <h2 id="education-heading" className="section-title">
-              Education
-            </h2>
-            <p className="section-subtitle">
-              Academic foundations in Computer Science and Engineering.
-            </p>
-          </header>
+          <SectionHead id="education" sec={sec('education')} />
 
           <div className="education-grid">
-            {content.education
-              .filter((x) => x.published !== false)
-              .sort((a, b) => a.order - b.order)
-              .map((edu, i) => (
+            {education.map((edu, i) => (
                 <article
                   key={edu.degree}
                   className={`education-card reveal-item delay-${i + 1}`}
@@ -554,7 +515,7 @@ export default async function HomePage() {
             <div className="profile-meta-card">
               <div className="profile-meta-title">Languages</div>
               <div className="meta-tags">
-                {LANGUAGES.map((lang) => (
+                {site.languages.map((lang) => (
                   <span key={lang} className="meta-tag">
                     {lang}
                   </span>
@@ -565,7 +526,7 @@ export default async function HomePage() {
             <div className="profile-meta-card">
               <div className="profile-meta-title">Areas of Interest</div>
               <div className="meta-tags">
-                {INTERESTS.map((interest) => (
+                {site.interests.map((interest) => (
                   <span key={interest} className="meta-tag">
                     {interest}
                   </span>
@@ -575,14 +536,16 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Contact */}
+      {sec('contact').show && (
       <section id="contact" className="section" aria-labelledby="contact-heading">
         <div className="container">
           <div className="contact-wrapper reveal-item">
-            <div className="contact-prompt">// 08. let&apos;s connect</div>
+            <div className="contact-prompt">{sec('contact').tag}</div>
             <h2 id="contact-heading" className="contact-heading">
-              Get In Touch
+              {sec('contact').title}
             </h2>
 
             <div className="contact-grid">
@@ -606,13 +569,11 @@ export default async function HomePage() {
                   d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                 />
               </svg>
-              <span>Based in Dhaka, Bangladesh · Open to remote work worldwide</span>
+              <span>{site.contactLocation}</span>
             </div>
 
             <p className="contact-text">
-              Whether you are exploring private cloud deployments, OpenStack virtualization,
-              Kubernetes orchestration, or system engineering collaborations, feel free to reach
-              out.
+              {sec('contact').subtitle}
             </p>
 
             <div className="contact-actions">
@@ -628,43 +589,50 @@ export default async function HomePage() {
             </div>
 
             <div className="social-links">
+              {p.github && (
               <a
                 href={p.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
-                aria-label="Shuvo Halder on GitHub"
+                aria-label="Find me on GitHub"
               >
                 <GithubIcon />
                 <span>GitHub</span>
               </a>
+              )}
+              {p.linkedin && (
               <a
                 href={p.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
-                aria-label="Shuvo Halder on LinkedIn"
+                aria-label="Find me on LinkedIn"
               >
                 <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                 </svg>
                 <span>LinkedIn</span>
               </a>
+              )}
+              {p.devto && (
               <a
                 href={p.devto}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
-                aria-label="Shuvo Halder on dev.to"
+                aria-label="Find me on dev.to"
               >
                 <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M7.42 10.05c-.18-.16-.46-.23-.84-.23H6l.02 2.44.04 2.45.56-.02c.41 0 .63-.07.83-.26.24-.24.26-.36.26-2.2 0-1.91-.02-1.96-.29-2.18zM0 4.94v14.12h24V4.94H0zM8.56 15.3c-.44.58-1.06.77-2.53.77H4.71V8.53h1.4c1.67 0 2.16.18 2.6.9.27.43.29.6.32 2.57.05 2.23-.02 2.73-.47 3.3zm5.09-5.47h-2.47v1.77h1.52v1.28l-.72.04-.75.03v1.77l1.22.03 1.2.04v1.28h-1.6c-1.53 0-1.6-.01-1.87-.3l-.3-.28v-3.16c0-3.02.01-3.18.25-3.48.23-.31.25-.31 1.88-.31h1.64v1.3zm4.68 5.45c-.17.43-.64.79-1 .79-.18 0-.45-.15-.67-.39-.32-.32-.45-.63-.82-2.08l-.9-3.39-.45-1.67h.76c.4 0 .75.02.75.05 0 .06 1.16 4.54 1.26 4.83.04.15.32-.7.73-2.3l.66-2.52.74-.04c.4-.02.73 0 .73.04 0 .14-1.67 6.38-1.8 6.68z" />
                 </svg>
                 <span>dev.to</span>
               </a>
+              )}
               </div>
             </div>
 
+            {site.contactFormShow && (
             <div className="contact-form-card">
               <div className="contact-form-head">
                 <span className="term-prompt-sym">$</span>
@@ -672,10 +640,12 @@ export default async function HomePage() {
               </div>
               <ContactForm />
             </div>
+            )}
           </div>
         </div>
       </div>
       </section>
+      )}
     </>
   );
 }

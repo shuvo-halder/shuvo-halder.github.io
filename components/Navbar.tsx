@@ -60,7 +60,14 @@ function applyTheme(theme: 'dark' | 'light', toggleBtn: HTMLButtonElement | null
     ?.setAttribute('content', theme === 'light' ? '#f8fafc' : '#0a0e17');
 }
 
-export default function Navbar() {
+export default function Navbar({
+  brand,
+  hidden,
+}: {
+  brand: { user: string; host: string; path: string };
+  /** Menu entries of sections that are switched off, e.g. '/#articles'. */
+  hidden: string[];
+}) {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -199,9 +206,9 @@ export default function Navbar() {
         <div className="container nav-container">
           <Link href="/" className="brand-logo" aria-label="Shuvo Halder Portfolio Home">
             <span className="brand-terminal">
-              <span className="brand-user">shuvo</span>
-              <span className="brand-host">@infra</span>
-              <span className="brand-path">:~$</span>
+              <span className="brand-user">{brand.user}</span>
+              <span className="brand-host">{brand.host}</span>
+              <span className="brand-path">{brand.path}</span>
               <span className="brand-cursor" aria-hidden="true" />
             </span>
           </Link>
@@ -212,7 +219,7 @@ export default function Navbar() {
             role="navigation"
             aria-label="Main Navigation"
           >
-            {GROUPS.map((group) => (
+            {GROUPS.filter((g) => g.items.some((i) => !hidden.includes(i.href))).map((group) => (
               <div
                 key={group.label}
                 data-group={group.label}
@@ -241,7 +248,7 @@ export default function Navbar() {
                   {group.label} <span className="nav-caret" aria-hidden="true">▾</span>
                 </button>
                 <div className="nav-dropdown-menu">
-                  {group.items.map((item) => (
+                  {group.items.filter((item) => !hidden.includes(item.href)).map((item) => (
                     <Link
                       key={item.href + item.label}
                       href={item.href}

@@ -20,11 +20,11 @@ export async function signAdminToken(email: string): Promise<string> {
     .sign(getSecret());
 }
 
-export async function verifyAdminToken(token: string): Promise<{ email: string } | null> {
+export async function verifyAdminToken(token: string): Promise<{ email: string; issuedAt: number } | null> {
   try {
     const { payload } = await jwtVerify(token, getSecret());
     if (typeof payload.email !== 'string') return null;
-    return { email: payload.email };
+    return { email: payload.email, issuedAt: payload.iat ?? 0 };
   } catch {
     return null;
   }
