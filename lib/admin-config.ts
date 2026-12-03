@@ -82,7 +82,8 @@ export const ADMIN_COLLECTIONS: AdminCollection[] = [
       ...inGroup('Articles', [
         { key: 'articlesSource', label: 'Where articles come from', type: 'select', options: [{ value: 'devto', label: 'dev.to (automatic)' }, { value: 'database', label: 'The Articles list in this panel' }] },
         { key: 'devtoUsername', label: 'dev.to username', type: 'text' },
-        { key: 'articlesCount', label: 'How many to show', type: 'number' },
+        { key: 'articlesCount', label: 'How many to show at first', type: 'number' },
+        { key: 'articlesMax', label: 'How many in total', type: 'number', help: 'Each "Load more" click adds 4. After the last one, the dev.to link appears.' },
       ]),
       ...inGroup('Education and contact', [
         { key: 'languages', label: 'Languages', type: 'list', help: 'One per line.' },

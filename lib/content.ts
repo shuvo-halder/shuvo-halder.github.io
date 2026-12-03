@@ -16,7 +16,7 @@ import {
   SkillModel,
 } from './models';
 import { seedContent } from './seed-data';
-import { mergeSettings, SITE_DEFAULTS } from './site-settings';
+import { mergeSettings, SITE_DEFAULTS, type SiteSettings } from './site-settings';
 import type { ArticleItem, SiteContent } from './types';
 
 function plain<T>(docs: unknown[]): T[] {
@@ -73,10 +73,15 @@ export const getContent = cache(async (): Promise<SiteContent> => {
   }
 });
 
+/** How many articles show before "Load more". */
+export function articlesInitial(site: SiteSettings): number {
+  return Math.min(Math.max(Math.round(Number(site.articlesCount)) || 4, 1), 12);
+}
+
 /** Articles for the home page: live from dev.to (1h cache) or the admin list. */
 export async function getArticles(): Promise<ArticleItem[]> {
   const { site, articles } = await getContent();
-  const count = Math.min(Math.max(Math.round(Number(site.articlesCount)) || 4, 1), 12);
+  const count = Math.max(articlesInitial(site), Math.min(Math.round(Number(site.articlesMax)) || 12, 24));
   const own = articles.filter((a) => a.published !== false).slice(0, count);
   if (site.articlesSource === 'database' || !site.devtoUsername) return own;
   try {
@@ -95,6 +100,8 @@ export async function getArticles(): Promise<ArticleItem[]> {
       let description = String(a.description || '').trim();
       // dev.to often repeats the title at the start of the description.
       if (title && description.startsWith(title)) description = description.slice(title.length).trim();
+      // What is left can be a few cut-off words; no text looks better then.
+      if (description.length < 40) description = '';
       return {
         title,
         url: String(a.url || ''),

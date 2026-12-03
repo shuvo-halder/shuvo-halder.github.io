@@ -6,10 +6,11 @@
 // certifications //06, education //07, contact //08.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getContent, getArticles } from '../lib/content';
+import { articlesInitial, getContent, getArticles } from '../lib/content';
 import { SITE_URL } from '../lib/seed-data';
 import { section, type SectionId } from '../lib/site-settings';
 import ContactForm from '../components/ContactForm';
+import ArticlesGrid from '../components/ArticlesGrid';
 import RoleTyper from '../components/RoleTyper';
 import HeroTerminal from '../components/HeroTerminal';
 import HeroPhoto from '../components/HeroPhoto';
@@ -19,17 +20,6 @@ import PrivateProjects from '../components/PrivateProjects';
 export const revalidate = 60;
 
 export const metadata: Metadata = { alternates: { canonical: SITE_URL } };
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function truncate140(text: string): string {
-  const t = (text || '').trim();
-  return t.length > 140 ? `${t.substring(0, 137).trim()}...` : t;
-}
 
 function SectionHead({ id, sec }: { id: SectionId; sec: ReturnType<typeof section> }) {
   return (
@@ -390,83 +380,7 @@ export default async function HomePage() {
         <div className="container">
           <SectionHead id="articles" sec={sec('articles')} />
 
-          <div id="articles-grid" className="articles-grid" aria-live="polite">
-            {articles.map((article) => (
-              <article key={article.url} className="article-card reveal-item">
-                {article.coverImage && (
-                  <div className="article-cover-wrapper">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={article.coverImage}
-                      alt={`${article.title} cover`}
-                      loading="lazy"
-                      className="article-cover-img"
-                    />
-                  </div>
-                )}
-                <div className="article-content">
-                  <div className="article-meta-bar">
-                    <time className="article-date" dateTime={article.publishedAt}>
-                      {formatDate(article.publishedAt)}
-                    </time>
-                    <span className="article-meta-sep" aria-hidden="true">
-                      •
-                    </span>
-                    <span className="article-read-time">
-                      {article.readingTimeMinutes || 1} min read
-                    </span>
-                  </div>
-                  <h3 className="article-title">
-                    <a
-                      className="article-link"
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {article.title}
-                    </a>
-                  </h3>
-                  {article.description && (
-                    <p className="article-description">{truncate140(article.description)}</p>
-                  )}
-                  {article.tags.length > 0 && (
-                    <div className="article-tags">
-                      {article.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="article-tag">
-                          {tag.startsWith('#') ? tag : `#${tag}`}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="article-footer">
-                    <a
-                      className="article-cta"
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Read on dev.to
-                      <span aria-hidden="true"> &rarr;</span>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {p.devto && (
-          <div className="articles-all-cta reveal-item">
-            <a
-              href={p.devto}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary articles-view-all"
-            >
-              <span>View all on dev.to</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-          )}
+          <ArticlesGrid articles={articles} initial={articlesInitial(site)} allUrl={p.devto} />
         </div>
       </section>
       )}

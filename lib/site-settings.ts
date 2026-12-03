@@ -72,6 +72,7 @@ const base = {
   articlesSource: 'devto',
   devtoUsername: 'shuvo_h',
   articlesCount: 4,
+  articlesMax: 12,
 
   // Education and contact
   languages: ['Bengali (Native)', 'English (Professional Working Proficiency)'],
